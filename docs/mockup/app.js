@@ -53,7 +53,7 @@
 
   var state = {
     form: { nick: '', pw: '', grade: '', link: '', q: '', from: '', to: '', cat: '', tname: '', ttype: '닉네임', tdesc: '' },
-    err: '', modal: null, menu: false, sel: {}, idle: 0, pub: '', toastTimer: null,
+    err: '', modal: null, menu: false, sel: {}, idle: 0, pub: '', failOpen: false, toastTimer: null,
     gloss: M.glossary.map(function (g, i) {
       return { id: i + 1, term: g.term, type: g.type, desc: g.desc, author: i % 3 === 0 ? '나' : '회원' + (10 + i) };
     }),
@@ -73,7 +73,8 @@
     ops: [
       { no: 16372880, title: '대기 중인 방송 예시', st: '대기', cls: '', start: '', end: '', hidden: true },
       { no: 16372104, title: '처리중인 방송 예시', st: '처리중', cls: 'is-info', start: '2026-11-26 19:00:12', end: '', hidden: true },
-      { no: 16358201, title: '실패한 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-23 20:10:40', end: '', hidden: true },
+      { no: 16358201, title: '실패한 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-23 20:10:40', end: '', hidden: true, reason: '전사 실패' },
+      { no: 16335020, title: '성인 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-24 06:00:05', end: '', hidden: true, reason: '성인 인증 필요' },
       { no: 16365315, title: M.post.title, st: '완료', cls: '', start: '2026-11-26 03:40:10', end: '2026-11-26 04:12:51', hidden: false },
       { no: 16301177, title: '숨김 처리한 방송 예시', st: '완료', cls: '', start: '2026-11-10 20:05:00', end: '2026-11-10 20:41:30', hidden: true }
     ]
@@ -400,9 +401,21 @@
     state.ops.forEach(function (o) { if (o.no === no) o.hidden = hidden; });
     render();
   }
+  function failBanner() {
+    var fails = state.ops.filter(function (o) { return o.st === '실패'; });
+    if (!fails.length) return '';
+    var h = '<div class="notice is-danger"><button class="fail-head" data-act="fail-toggle" aria-expanded="' + state.failOpen + '"><span>처리에 실패한 방송이 ' + fails.length + '건 있습니다.</span><span>' + (state.failOpen ? '접기' : '펼치기') + '</span></button>';
+    if (state.failOpen) {
+      h += '<div class="fail-list">' + fails.slice(0, 10).map(function (o) {
+        return '<div class="fail-item"><span class="fail-title">' + esc(o.title) + '</span><span>' + o.no + '</span><span>' + esc(o.reason || '기타') + '</span></div>';
+      }).join('') + '</div>';
+      if (fails.length > 10) h += '<div class="fail-more">나머지 ' + (fails.length - 10) + '건은 대기·처리중·실패 탭에서 확인합니다.</div>';
+    }
+    return h + '</div>';
+  }
   function vOps(q) {
     var t = q.t || 'all';
-    var h = '<h1 class="title">처리 현황</h1><div class="notice is-warn">네이버 인증 정보가 곧 만료됩니다. 갱신해 주세요.</div>';
+    var h = '<h1 class="title">처리 현황</h1>' + failBanner();
     h += tabs([['all', '전체', 'ops?r=admin&t=all'], ['done', '완료', 'ops?r=admin&t=done'], ['todo', '대기·처리중·실패', 'ops?r=admin&t=todo']], t);
     var list = state.ops.filter(function (o) {
       return t === 'all' || (t === 'done' ? o.st === '완료' : o.st !== '완료');
@@ -509,6 +522,7 @@
     'post-redo': function () { toast('재처리를 요청했습니다'); },
     'ops-hide': function (el) { setOps(el, true); toast('숨김 처리했습니다'); },
     'ops-show': function (el) { setOps(el, false); toast('공개했습니다'); },
+    'fail-toggle': function () { state.failOpen = !state.failOpen; render(); },
     pub: function (el) { state.pub = el.getAttribute('data-v'); state.sel = {}; render(); },
     'ops-del-bulk': function () {
       var ids = selectedIds('o');

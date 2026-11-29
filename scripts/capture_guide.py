@@ -27,6 +27,7 @@ JOBS = [
     ('ops-all',          'ops?r=admin&t=all', []),
     ('ops-done',         'ops?r=admin&t=done', []),
     ('ops-todo',         'ops?r=admin&t=todo', []),
+    ('ops-fail-open',    'ops?r=admin&t=all', ['[data-act="fail-toggle"]']),
     ('ops-sel',          'ops?r=admin&t=all', ['[data-sel="o16358201"]']),
     ('ops-toast-hide',   'ops?r=admin&t=all', ['[data-act="ops-hide"]']),
     ('ops-toast-show',   'ops?r=admin&t=all', ['[data-act="ops-show"]']),
