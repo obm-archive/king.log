@@ -250,7 +250,8 @@ window.GUIDE = {
       ],
       data: { blocks: [
         { t: 'table', head: ['참조 데이터', '사용 항목'], rows: [
-            [{ text: '멤버', go: 'members/data/member' }, '닉네임, 최근 접속일']
+            [{ text: '멤버', go: 'members/data/member' }, '닉네임, 최근 접속일'],
+            [{ text: '관리자', go: 'members/data/admin' }, '닉네임, 최근 접속일']
           ]}
       ]}
     },
