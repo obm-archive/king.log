@@ -13,6 +13,18 @@ DEVICES = {'pc': (1440, 900), 'tab': (900, 1100), 'mo': (390, 844)}
 # (파일명, 해시, 촬영 전 클릭할 선택자 목록)
 # 토스트(2초)가 사라진 뒤 찍어야 하는 캡처
 WAIT = {'members-empty': 2400, 'ops-empty': 2400}
+# 목업 기본 데이터에 없는 상태는 촬영할 때만 실패 방송을 덧붙인다 (목업 코드는 바꾸지 않는다)
+EXTRA_FAILS = {'ops-fail-many': 10}
+
+
+def with_fails(n):
+    reasons = ['수집 실패', '전사 실패', '요약 실패', '성인 인증 필요', '기타']
+    rows = ''.join("{ no: %d, title: '실패한 방송 예시 %d', st: '실패', cls: 'is-danger', start: '2026-11-2%d 20:10:40', end: '', hidden: true, reason: '%s' },\n" % (16400000 + i, i, i % 9, reasons[i % 5]) for i in range(1, n + 1))
+
+    def patch(route):
+        r = route.fetch()
+        route.fulfill(response=r, body=r.text().replace('    ops: [\n', '    ops: [\n' + rows, 1))
+    return patch
 
 JOBS = [
     ('intro-home',             'home?r=user', []),
@@ -28,6 +40,7 @@ JOBS = [
     ('ops-done',         'ops?r=admin&t=done', []),
     ('ops-todo',         'ops?r=admin&t=todo', []),
     ('ops-fail-open',    'ops?r=admin&t=all', ['[data-act="fail-toggle"]']),
+    ('ops-fail-many',    'ops?r=admin&t=all', ['[data-act="fail-toggle"]']),
     ('ops-sel',          'ops?r=admin&t=all', ['[data-sel="o16358201"]']),
     ('ops-toast-hide',   'ops?r=admin&t=all', ['[data-act="ops-hide"]']),
     ('ops-toast-show',   'ops?r=admin&t=all', ['[data-act="ops-show"]']),
@@ -52,6 +65,8 @@ def main():
                 ctx.route('**/*', lambda route: route.fulfill(status=200, content_type='image/png', body=PLACEHOLDER)
                           if route.request.resource_type == 'image' and 'localhost' not in route.request.url else route.continue_())
                 for name, hash_, clicks in JOBS:
+                    if name in EXTRA_FAILS:
+                        page.route('**/mockup/app.js', with_fails(EXTRA_FAILS[name]))
                     page.goto(f'http://localhost:{PORT}/mockup/index.html#/{hash_}')
                     page.reload()
                     page.wait_for_selector('.header')
@@ -60,6 +75,8 @@ def main():
                     page.wait_for_timeout(WAIT.get(name, 150))
                     png = page.screenshot()
                     Image.open(io.BytesIO(png)).convert('RGB').save(OUT / f'{name}-{dev}.webp', 'WEBP', quality=82)
+                    if name in EXTRA_FAILS:
+                        page.unroute('**/mockup/app.js')
                     print('saved', f'{name}-{dev}.webp')
                 ctx.close()
             b.close()
