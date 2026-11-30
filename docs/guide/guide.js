@@ -31,7 +31,7 @@
   function table(b) {
     var many = b.head.length > 2;
     return '<div class="defs">' + b.rows.map(function (r) {
-      return '<div class="def"><div class="bold">' + esc(r[0]) + '</div>' + r.slice(1).map(function (t, i) {
+      return '<div class="def"><div class="bold">' + cell(r[0]) + '</div>' + r.slice(1).map(function (t, i) {
         return '<div>' + (many ? '<span class="def-l">' + esc(b.head[i + 1]) + '</span>' : '') + lines(t) + '</div>';
       }).join('') + '</div>';
     }).join('') + '</div>';
