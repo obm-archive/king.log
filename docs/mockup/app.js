@@ -464,10 +464,10 @@
         line('<span class="c-xs">' + box + '</span><span class="c-n c-hide"></span><span class="c-title">' + esc(o.title) + '</span><span class="m-chips m-end">' + chipPub + '</span>') +
         '<span class="c-n c-hide"></span><span class="c-n c-hide">' + chipPub + '</span><span class="c-d c-hide"></span><span class="c-d c-hide"></span>' +
         '<span class="c-act c-act-w">' + act + '</span></div>';
-      o.vods.forEach(function (v) {
+      o.vods.forEach(function (v, i) {
         var vact = v.st === '완료' || v.st === '실패' ? rbtn('재처리', 'post-redo', v.no) : '';
         var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
-        h += '<div class="row row-sub">' +
+        h += '<div class="row row-sub' + (i === o.vods.length - 1 ? ' row-end' : '') + '">' +
           line('<span class="c-xs"></span><span class="c-n c-hide">' + v.no + '</span><span class="c-title">' + esc(v.title) + '</span><span class="m-chips m-end">' + chipSt + '</span>') +
           line('<span class="m-only mute">' + v.no + (v.start ? ' · ' + esc(v.start.slice(0, 16)) + ' ~ ' + (v.end ? esc(v.end.slice(0, 16)) : '-') : '') + '</span>') +
           '<span class="c-n c-hide">' + chipSt + '</span><span class="c-n c-hide"></span>' +
