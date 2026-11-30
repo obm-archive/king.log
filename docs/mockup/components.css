@@ -258,10 +258,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .c-hide { display: none; }
 }
 
-/* ── 로딩: 스피너만 사용 (화면은 배경+스피너, 버튼은 비활성+스피너) ── */
+/* ── 로딩: 전체 화면 반투명 배경 + 스피너 ── */
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { box-sizing: border-box; display: inline-block; width: var(--icon); height: var(--icon); border: var(--bw-tab) solid var(--c-line-strong); border-top-color: var(--c-text-sub); border-radius: 50%; animation: spin 0.8s linear infinite; }
 .loading { position: fixed; inset: 0; z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; background: var(--c-overlay); }
 .spin.is-light { border-color: var(--c-line-strong); border-top-color: var(--c-on-ink); }
-.btn.is-loading { position: relative; color: transparent; }
-.btn.is-loading::after { content: ""; position: absolute; box-sizing: border-box; width: var(--icon); height: var(--icon); border: var(--bw-tab) solid var(--c-line-strong); border-top-color: var(--c-text-sub); border-radius: 50%; animation: spin 0.8s linear infinite; }
