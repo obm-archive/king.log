@@ -208,10 +208,20 @@ window.GUIDE = {
           ]}
         ]},
         { id: 'admin', label: '관리자 로그인 검증', img: 'login-user', blocks: [
-          { t: 'p', text: '관리자 계정은 개발 단계에서 직접 생성하며, 가입 신청으로 만들 수 없습니다.' },
+          { t: 'table', head: ['참조 데이터', '사용 항목'], rows: [
+            [{ text: '관리자 계정', go: 'login/data/adminacct' }, '닉네임, 개인별 비밀번호']
+          ]},
+          { t: 'h3', text: '확인' },
           { t: 'table', head: ['순서', '확인 내용', '결과'], rows: [
             ['1', '닉네임과 비밀번호가 입력되어 있음', { text: '로그인 입력 누락', go: 'login/cases/login-empty' }],
             ['2', '관리자 계정의 닉네임과 개인별 비밀번호가 일치함', ['일치 → 홈으로 이동', { text: '불일치 → 로그인 실패', go: 'login/cases/login-error' }]]
+          ]}
+        ]},
+        { id: 'adminacct', label: '관리자 계정', img: 'login-user', blocks: [
+          { t: 'table', head: ['항목', '내용'], rows: [
+            ['생성', '개발 단계에서 직접 생성합니다. 가입 신청으로 만들 수 없습니다.'],
+            ['닉네임', '관리자 로그인에 사용'],
+            ['비밀번호', '관리자 개인별 비밀번호']
           ]}
         ]}
       ]}
