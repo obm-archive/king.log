@@ -34,7 +34,7 @@
   var SCREENS = [
     { no: 1, name: '접속', items: [
       ['로그인', 'login'], ['가입 신청', 'login?tab=signup'], ['가입 신청 완료', 'login?tab=signup&s=done'],
-      ['승인 대기', 'login?s=pending'], ['승인 거절', 'login?s=rejected'], ['로그인 실패', 'login?s=error']] },
+      ['승인 대기', 'login?s=pending'], ['승인 거절', 'login?s=rejected'], ['로그인 실패', 'login?s=error'], ['로그인 만료', 'login?s=expired']] },
     { no: 2, name: '홈(갤러리)', items: [['사용자', 'home?r=user'], ['카테고리 선택', 'home?r=user&cat=talk'], ['관리자', 'home?r=admin']] },
     { no: 3, name: '검색', items: [
       ['기본', 'search?r=user'], ['검색 결과', 'search?r=user&q=캠핑장'], ['결과 없음', 'search?r=user&q=없는검색어'],
@@ -43,7 +43,8 @@
     { no: 5, name: '용어집', items: [['사용자', 'glossary?r=user'], ['관리자', 'glossary?r=admin']] },
     { no: 6, name: '내 정보', items: [['사용자', 'me?r=user'], ['관리자', 'me?r=admin']] },
     { no: 7, name: '멤버 관리', items: [['가입대기', 'members?r=admin&t=pending'], ['가입승인', 'members?r=admin&t=ok'], ['탈퇴·거절', 'members?r=admin&t=out']] },
-    { no: 8, name: '처리 현황', items: [['관리자', 'ops?r=admin']] }
+    { no: 8, name: '처리 현황', items: [['관리자', 'ops?r=admin']] },
+    { no: 9, name: '공통', items: [['화면 로딩', 'members?r=admin&s=loading']] }
   ];
 
   var LINKED = [
