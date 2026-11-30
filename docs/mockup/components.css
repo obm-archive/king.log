@@ -134,6 +134,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .mo-row { display: none; }
 .vods { display: flex; flex-direction: column; flex: 4 1 0; min-width: 0; }
 .vods-h { display: flex; flex: 4 1 0; min-width: 0; gap: var(--sp-3); }
+.v-r { flex: none; width: var(--col-n); }
 .v-c { flex: 1 1 0; min-width: 0; flex-wrap: wrap; }
 .vod-line { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-row); border-bottom: var(--bw) solid var(--c-line); }
 .vod-line:last-child { border-bottom: 0; }
