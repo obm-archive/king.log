@@ -181,7 +181,10 @@ window.GUIDE = {
       ],
       data: { items: [
         { id: 'signup', label: '가입 검증', img: 'signup-form', blocks: [
-          { t: 'ref', before: '가입 신청을 접수하기 전에 아래 순서로 확인합니다. 멤버 데이터는 ', text: '멤버 관리 > 데이터', go: 'members/data', after: '를 참조합니다.' },
+          { t: 'table', head: ['참조 데이터', '사용 항목'], rows: [
+            [{ text: '멤버', go: 'members/data' }, '닉네임, 처리상태']
+          ]},
+          { t: 'h3', text: '확인' },
           { t: 'table', head: ['순서', '확인 내용', '실패 시'], rows: [
             ['1', '모든 항목이 입력되어 있음', { text: '가입 신청 입력 누락', go: 'login/cases/signup-empty' }],
             ['2', '비밀번호가 공통 비밀번호와 일치함', { text: '가입 신청 비밀번호 오류', go: 'login/cases/signup-pw' }],
@@ -194,7 +197,10 @@ window.GUIDE = {
           ]}
         ]},
         { id: 'login', label: '사용자 로그인 검증', img: 'login-user', blocks: [
-          { t: 'ref', before: '멤버 데이터는 ', text: '멤버 관리 > 데이터', go: 'members/data', after: '를 참조합니다.' },
+          { t: 'table', head: ['참조 데이터', '사용 항목'], rows: [
+            [{ text: '멤버', go: 'members/data' }, '닉네임, 처리상태']
+          ]},
+          { t: 'h3', text: '확인' },
           { t: 'table', head: ['순서', '확인 내용', '결과'], rows: [
             ['1', '닉네임과 비밀번호가 입력되어 있음', { text: '로그인 입력 누락', go: 'login/cases/login-empty' }],
             ['2', '닉네임으로 멤버를 찾고 공통 비밀번호와 일치함', { text: '로그인 실패', go: 'login/cases/login-error' }],
@@ -202,7 +208,7 @@ window.GUIDE = {
           ]}
         ]},
         { id: 'admin', label: '관리자 로그인 검증', img: 'login-user', blocks: [
-          { t: 'p', text: '관리자 계정은 개발 단계에서 직접 생성하며, 가입 신청으로 만들 수 없습니다. 멤버 데이터를 사용하지 않습니다.' },
+          { t: 'p', text: '관리자 계정은 개발 단계에서 직접 생성하며, 가입 신청으로 만들 수 없습니다.' },
           { t: 'table', head: ['순서', '확인 내용', '결과'], rows: [
             ['1', '닉네임과 비밀번호가 입력되어 있음', { text: '로그인 입력 누락', go: 'login/cases/login-empty' }],
             ['2', '관리자 계정의 닉네임과 개인별 비밀번호가 일치함', ['일치 → 홈으로 이동', { text: '불일치 → 로그인 실패', go: 'login/cases/login-error' }]]
@@ -238,7 +244,9 @@ window.GUIDE = {
         ]}
       ],
       data: { blocks: [
-        { t: 'ref', before: '별도 데이터는 없습니다. ', text: '멤버 관리 > 데이터', go: 'members/data', after: '의 "멤버"에서 닉네임과 최근 접속일을 읽어 표시합니다.' }
+        { t: 'table', head: ['참조 데이터', '사용 항목'], rows: [
+            [{ text: '멤버', go: 'members/data' }, '닉네임, 최근 접속일']
+          ]}
       ]}
     },
     members: {
