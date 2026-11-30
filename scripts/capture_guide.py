@@ -104,7 +104,7 @@ def main():
                             target, text = sel[5:].split('||', 1)
                             page.fill(target, text)
                         else:
-                            page.locator(sel).first.click()
+                            page.locator(sel).locator("visible=true").first.click()
                     page.wait_for_timeout(WAIT.get(name, 150))
                     png = page.screenshot()
                     Image.open(io.BytesIO(png)).convert('RGB').save(OUT / f'{name}-{dev}.webp', 'WEBP', quality=82)

@@ -460,20 +460,29 @@
       if (!opsBusy(o)) act += rbtn('삭제', 'ops-del', o.id, 'btn-secondary is-danger');
       var box = !opsBusy(o) ? '<label class="check"><input type="checkbox" data-sel="o' + o.id + '"' + (state.sel['o' + o.id] ? ' checked' : '') + '></label>' : '';
       var chipPub = '<span class="chip">' + (o.hidden ? '숨김' : '공개') + '</span>';
-      h += '<div class="row row-grp">' +
-        line('<span class="c-xs">' + box + '</span><span class="c-n c-hide"></span><span class="c-title">' + esc(o.title) + '</span><span class="m-chips m-end">' + chipPub + '</span>') +
-        '<span class="c-n c-hide"></span><span class="c-n c-hide">' + chipPub + '</span><span class="c-d c-hide"></span><span class="c-d c-hide"></span>' +
+      var dt = function (x) { return x ? esc(x.slice(0, 16)) : '-'; };
+      h += '<div class="row row-grp pc-row">' +
+        '<span class="c-xs">' + box + '</span><span class="c-n"></span><span class="c-title">' + esc(o.title) + '</span>' +
+        '<span class="c-n"></span><span class="c-n">' + chipPub + '</span><span class="c-d"></span><span class="c-d"></span>' +
         '<span class="c-act c-act-w">' + act + '</span></div>';
-      o.vods.forEach(function (v, i) {
-        var vact = v.st === '완료' || v.st === '실패' ? rbtn('재처리', 'post-redo', v.no) : '';
+      var mo = '';
+      o.vods.forEach(function (v) {
+        var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
         var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
-        h += '<div class="row row-sub' + (i === o.vods.length - 1 ? ' row-end' : '') + '">' +
-          line('<span class="c-xs"></span><span class="c-n c-hide">' + v.no + '</span><span class="c-title">' + esc(v.title) + '</span><span class="m-chips m-end">' + chipSt + '</span>') +
-          line('<span class="m-only mute">' + v.no + (v.start ? ' · ' + esc(v.start.slice(0, 16)) + ' ~ ' + (v.end ? esc(v.end.slice(0, 16)) : '-') : '') + '</span>') +
-          '<span class="c-n c-hide">' + chipSt + '</span><span class="c-n c-hide"></span>' +
-          '<span class="c-d c-hide">' + (v.start ? esc(v.start.slice(0, 16)) : '-') + '</span><span class="c-d c-hide">' + (v.end ? esc(v.end.slice(0, 16)) : '-') + '</span>' +
-          '<span class="c-act c-act-w">' + vact + '</span></div>';
+        h += '<div class="row pc-row">' +
+          '<span class="c-xs"></span><span class="c-n">' + v.no + '</span><span class="c-title">' + esc(v.title) + '</span>' +
+          '<span class="c-n">' + chipSt + '</span><span class="c-n"></span>' +
+          '<span class="c-d">' + dt(v.start) + '</span><span class="c-d">' + dt(v.end) + '</span>' +
+          '<span class="c-act c-act-w">' + (redo ? rbtn('재처리', 'post-redo', v.no) : '') + '</span></div>';
+        mo += '<div class="mo-vod">' +
+          line(ml('다시보기번호') + '<span class="m-end">' + v.no + '</span>') +
+          line(ml('처리상태') + '<span class="m-end inline">' + chipSt + redo + '</span>') +
+          line(ml('처리시작일시') + '<span class="m-end">' + dt(v.start) + '</span>') +
+          line(ml('처리완료일시') + '<span class="m-end">' + dt(v.end) + '</span>') + '</div>';
       });
+      h += '<div class="row mo-row">' +
+        line(box + '<span class="c-title fw-b">' + esc(o.title) + '</span><span class="m-end">' + chipPub + '</span>') +
+        mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));
   }
