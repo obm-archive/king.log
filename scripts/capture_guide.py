@@ -41,6 +41,7 @@ JOBS = [
     ('login-error',      'login?s=error', []),
     ('login-pending',    'login?s=pending', []),
     ('login-rejected',   'login?s=rejected', []),
+    ('login-expired',    'login?s=expired', []),
     ('signup-form',      'login?tab=signup', []),
     ('signup-empty',     'login?tab=signup', ['[data-act="signup"]']),
     ('signup-pw',        'login?tab=signup', ['fill:[data-f="nick"]||새닉네임', 'fill:[data-f="pw"]||0000', '[data-act="grade"][data-v="Y"]', 'fill:[data-f="link"]||https://cafe.naver.com/test', '[data-act="signup"]']),

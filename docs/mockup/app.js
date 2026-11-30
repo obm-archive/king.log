@@ -206,6 +206,7 @@
     }
     if (q.s === 'pending') h += '<div class="notice is-warn">가입 승인 대기 중입니다.</div>';
     if (q.s === 'rejected') h += '<div class="notice is-danger">가입 신청이 필요합니다.</div>';
+    if (q.s === 'expired') h += '<div class="notice is-warn">로그인이 만료되었습니다.</div>';
     if (q.s === 'error') h += '<div class="notice is-danger">닉네임 또는 비밀번호가 올바르지 않습니다.</div>';
     if (state.err) h += '<div class="notice is-danger">' + esc(state.err) + '</div>';
     if (signup) {
