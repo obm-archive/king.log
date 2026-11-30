@@ -205,7 +205,7 @@
       return h;
     }
     if (q.s === 'pending') h += '<div class="notice is-warn">가입 승인 대기 중입니다. 승인 후 이용할 수 있습니다.</div>';
-    if (q.s === 'rejected') h += '<div class="notice is-danger">가입이 거절되었습니다. 내용을 확인한 뒤 다시 신청할 수 있습니다.</div>';
+    if (q.s === 'rejected') h += '<div class="notice is-danger">승인되지 않았거나 탈퇴 처리된 계정입니다. 가입 신청 탭에서 다시 신청해 주세요.</div>';
     if (q.s === 'error') h += '<div class="notice is-danger">닉네임 또는 비밀번호가 올바르지 않습니다.</div>';
     if (state.err) h += '<div class="notice is-danger">' + esc(state.err) + '</div>';
     if (signup) {

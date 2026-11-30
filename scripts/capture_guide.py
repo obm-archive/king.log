@@ -62,6 +62,9 @@ JOBS = [
     ('members-empty',          'members?r=admin&t=ok', ['[data-act="idle"][data-v="90"]', '[data-act="withdraw"]', '[data-act="confirm-yes"]']),
 ]
 
+ONLY = set(sys.argv[1:])  # 인자로 파일명을 주면 해당 캡처만 다시 만든다
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '-d', str(ROOT / 'docs')], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -76,6 +79,8 @@ def main():
                 ctx.route('**/*', lambda route: route.fulfill(status=200, content_type='image/png', body=PLACEHOLDER)
                           if route.request.resource_type == 'image' and 'localhost' not in route.request.url else route.continue_())
                 for name, hash_, clicks in JOBS:
+                    if ONLY and name not in ONLY:
+                        continue
                     if name in EXTRA_FAILS:
                         page.route('**/mockup/app.js', with_fails(EXTRA_FAILS[name]))
                     page.goto(f'http://localhost:{PORT}/mockup/index.html#/{hash_}')
