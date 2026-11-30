@@ -467,7 +467,7 @@
         '<span class="c-act c-act-w">' + act + '</span></div>';
       var mo = '';
       o.vods.forEach(function (v) {
-        var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
+        var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary btn-chip" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
         var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
         h += '<div class="row pc-row">' +
           '<span class="c-xs"></span><span class="c-n">' + v.no + '</span><span class="c-title">' + esc(v.title) + '</span>' +
@@ -475,8 +475,7 @@
           '<span class="c-d">' + dt(v.start) + '</span><span class="c-d">' + dt(v.end) + '</span>' +
           '<span class="c-act c-act-w">' + (redo ? rbtn('재처리', 'post-redo', v.no) : '') + '</span></div>';
         mo += '<div class="mo-vod">' +
-          line(ml('다시보기번호') + '<span class="m-end">' + v.no + '</span>') +
-          line(ml('처리상태') + '<span class="m-end inline">' + chipSt + redo + '</span>') +
+          line('<span>' + v.no + '</span><span class="m-end inline">' + chipSt + redo + '</span>') +
           line(ml('처리시작일시') + '<span class="m-end">' + dt(v.start) + '</span>') +
           line(ml('처리완료일시') + '<span class="m-end">' + dt(v.end) + '</span>') + '</div>';
       });
