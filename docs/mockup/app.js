@@ -479,7 +479,7 @@
     var fn = map[p.path] || vIndex;
     document.title = SERVICE;
     var html = fn(p.q);
-    if (p.q.s === 'loading' && p.path !== 'login') html = html.replace(/(<main class="main[^"]*">)[\s\S]*?(<\/main>)/, '$1<div class="loading"><span class="spin" role="status" aria-label="불러오는 중"></span></div>$2');
+    if (p.q.s === 'loading') html += '<div class="loading"><span class="spin is-light" role="status" aria-label="불러오는 중"></span></div>';
     document.getElementById('root').innerHTML = html + vModal();
   }
   function toast(text) {
