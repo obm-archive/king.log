@@ -8,7 +8,7 @@
   var MOCK_PW = '1234'; // 목업 전용 공통 비밀번호(실서비스는 서버 설정값)
   var CATEGORY = { talk: '토크' };
   var M = window.MOCK;
-  var TERM_TYPES = ['닉네임', '밈·유행어', '인물', '게임 용어', '기타'];
+  var TERM_TYPES = ['닉네임', '밈', '인물', '게임용어', '기타'];
   var DETAIL_NO = M.post.video_no;
 
   var MENU = [
@@ -56,7 +56,7 @@
     form: { nick: '', pw: '', grade: '', link: '', q: '', from: '', to: '', cat: '', tname: '', ttype: '닉네임', tdesc: '' },
     err: '', modal: null, menu: false, sel: {}, idle: 0, pub: '', failOpen: false, toastTimer: null,
     gloss: M.glossary.map(function (g, i) {
-      return { id: i + 1, term: g.term, type: g.type, desc: g.desc, author: i % 3 === 0 ? '나' : '회원' + (10 + i) };
+      return { id: i + 1, term: g.term, type: g.type, desc: g.desc, author: i % 3 === 0 ? '회원' : '회원' + (10 + i) };
     }),
     members: [
       { id: 1, nick: '신청자01', st: 'pending', joined: '2026-11-25', seen: '', grade: '예', link: '게시물 보기' },
@@ -330,17 +330,20 @@
   }
 
   /* ── 화면: 용어집 ── */
-  function canEditTerm(g, admin) { return admin || g.author === '나'; }
+  function canEditTerm(g, admin) { return admin || g.author === '회원'; }
+  function termList(admin) { return state.gloss.filter(function (g) { return canEditTerm(g, admin); }); }
+  function normTerm(s) { return s.replace(/\s+/g, '').toLowerCase(); }
   function vGlossary(q) {
     var r = q.r || 'user';
     var admin = r === 'admin';
-    var pg = pageOf(state.gloss, q);
+    var pg = pageOf(termList(admin), q);
     var ids = pg.items.filter(function (g) { return canEditTerm(g, admin); }).map(function (g) { return g.id; });
     var picked = Object.keys(state.sel).filter(function (k) { return k.charAt(0) === 'g' && state.sel[k]; }).length;
     var h = '<div class="inline"><h1 class="title grow">용어집</h1></div>';
     h += toolbar(pg.total, picked, btn('용어추가', 'term-add', '', 'btn-primary') + btn('선택삭제', 'gdel-bulk', picked ? '' : 'disabled', 'btn-secondary is-danger'));
-    h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="gsel-all"></label></span><span class="c-s">용어</span><span class="c-s">분류</span><span class="c-fill">설명</span>' +
+    h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="gsel-all"></label></span><span class="c-s">용어</span><span class="c-s">유형</span><span class="c-fill">설명</span>' +
       '<span class="c-s c-hide">작성자</span><span class="c-act">관리</span></div>';
+    if (!pg.items.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (g) {
       var acts = '';
       var can = canEditTerm(g, admin);
@@ -461,7 +464,7 @@
     if (m.kind === 'term') {
       body = '<div class="h2">' + (m.id ? '용어 수정' : '용어 추가') + '</div>' +
         '<div class="field"><label class="label">용어 (30자 이내)</label><input class="input" maxlength="30" data-f="tname" value="' + val('tname') + '"></div>' +
-        '<div class="field"><label class="label">분류</label><select class="input" data-f="ttype">' + TERM_TYPES.map(function (x) { return '<option' + (state.form.ttype === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field"><label class="label">유형</label><select class="input" data-f="ttype">' + TERM_TYPES.map(function (x) { return '<option' + (state.form.ttype === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
         '<div class="field"><label class="label">설명 (200자 이내)</label><textarea class="textarea" maxlength="200" data-f="tdesc">' + val('tdesc') + '</textarea></div>' +
         (state.err ? '<div class="notice is-danger">' + esc(state.err) + '</div>' : '') +
         '<div class="inline">' + btn('취소', 'modal-close') + '<span class="grow"></span>' + btn('저장', 'term-save', '', 'btn-primary') + '</div>';
@@ -550,18 +553,22 @@
     'term-save': function () {
       var f = state.form;
       if (!f.tname.trim() || !f.tdesc.trim()) { state.err = '용어와 설명을 입력해 주세요.'; render(); return; }
+      var cur = state.modal.id ? findG(state.modal.id) : null;
+      if (!cur || cur.term !== f.tname.trim()) {
+        var key = normTerm(f.tname);
+        if (state.members.some(function (m) { return m.st === 'ok' && normTerm(m.nick) === key; })) { state.err = '멤버 닉네임은 등록할 수 없습니다.'; render(); return; }
+        if (state.gloss.some(function (x) { return x !== cur && normTerm(x.term) === key; })) { state.err = '이미 등록된 용어입니다.'; render(); return; }
+      }
       if (state.modal.id) {
-        var g = findG(state.modal.id);
+        var g = cur;
         g.term = f.tname.trim(); g.type = f.ttype; g.desc = f.tdesc.trim();
       } else {
-        state.gloss.unshift({ id: Date.now(), term: f.tname.trim(), type: f.ttype, desc: f.tdesc.trim(), author: '나' });
+        state.gloss.unshift({ id: Date.now(), term: f.tname.trim(), type: f.ttype, desc: f.tdesc.trim(), author: parse().q.r === 'admin' ? '관리자' : '회원' });
       }
       state.modal = null; state.err = ''; render(); toast('저장했습니다');
     },
     'term-del': function (el) {
-      var id = +el.getAttribute('data-id');
-      state.gloss = state.gloss.filter(function (g) { return g.id !== id; });
-      render(); toast('삭제했습니다');
+      state.modal = { kind: 'confirm', what: 'term', title: '용어 삭제', yes: '삭제', ids: [+el.getAttribute('data-id')], text: '1건을 삭제합니다.' }; render();
     },
     'modal-close': function () { state.modal = null; state.err = ''; render(); },
     'm-approve': function (el) { setMember(el.getAttribute('data-id'), 'ok'); render(); toast('승인했습니다'); },
@@ -594,7 +601,7 @@
     },
     'gsel-all': function (el) {
       var on = el.checked, q = parse().q, admin = q.r === 'admin';
-      pageOf(state.gloss, q).items.forEach(function (g) { if (canEditTerm(g, admin)) state.sel['g' + g.id] = on; });
+      pageOf(termList(admin), q).items.forEach(function (g) { if (canEditTerm(g, admin)) state.sel['g' + g.id] = on; });
       render();
     }
   };
