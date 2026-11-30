@@ -183,29 +183,29 @@ window.GUIDE = {
         { id: 'signup', label: '가입 검증', img: 'signup-form', blocks: [
           { t: 'ref', before: '가입 신청을 접수하기 전에 아래 순서로 확인합니다. 멤버 데이터는 ', text: '멤버 관리 > 데이터', go: 'members/data', after: '를 참조합니다.' },
           { t: 'table', head: ['순서', '확인 내용', '실패 시'], rows: [
-            ['1', '모든 항목이 입력되어 있음', { text: '문구: 모든 항목을 입력해 주세요.', go: 'login/cases/signup-empty' }],
-            ['2', '비밀번호가 공통 비밀번호와 일치함', { text: '문구: 비밀번호가 올바르지 않습니다.', go: 'login/cases/signup-pw' }],
-            ['3', '대기·승인 상태의 멤버와 닉네임이 중복되지 않음 (거절·탈퇴 상태는 제외)', { text: '문구: 이미 사용 중인 닉네임입니다.', go: 'login/cases/signup-dup' }]
+            ['1', '모든 항목이 입력되어 있음', { text: '가입 신청 입력 누락', go: 'login/cases/signup-empty' }],
+            ['2', '비밀번호가 공통 비밀번호와 일치함', { text: '가입 신청 비밀번호 오류', go: 'login/cases/signup-pw' }],
+            ['3', '대기·승인 상태의 멤버와 닉네임이 중복되지 않음 (거절·탈퇴 상태는 제외)', { text: '닉네임 중복', go: 'login/cases/signup-dup' }]
           ]},
           { t: 'h3', text: '접수' },
           { t: 'table', head: ['항목', '내용'], rows: [
             ['저장', ['멤버에 새로 등록', '닉네임, 등급 답변, 최근 게시물은 입력값 그대로 저장', '가입일은 신청한 날짜, 처리상태는 "대기"로 저장', '비밀번호는 확인에만 쓰고 저장하지 않음']],
-            ['결과', { text: '문구: 가입 신청이 접수되었습니다.', go: 'login/cases/signup-done' }]
+            ['결과', { text: '가입 신청 완료', go: 'login/cases/signup-done' }]
           ]}
         ]},
-        { id: 'login', label: '로그인 검증', img: 'login-user', blocks: [
+        { id: 'login', label: '사용자 로그인 검증', img: 'login-user', blocks: [
           { t: 'ref', before: '멤버 데이터는 ', text: '멤버 관리 > 데이터', go: 'members/data', after: '를 참조합니다.' },
-          { t: 'h3', text: '사용자 로그인' },
           { t: 'table', head: ['순서', '확인 내용', '결과'], rows: [
-            ['1', '닉네임과 비밀번호가 입력되어 있음', { text: '문구: 닉네임과 비밀번호를 입력해 주세요.', go: 'login/cases/login-empty' }],
-            ['2', '닉네임으로 멤버를 찾고 공통 비밀번호와 일치함', { text: '맞지 않으면 문구: 닉네임 또는 비밀번호가 올바르지 않습니다.', go: 'login/cases/login-error' }],
-            ['3', ['멤버의 처리상태 확인', '재신청으로 같은 닉네임이 여러 건이면 대기·승인 건을 먼저 확인하고, 없을 때만 거절·탈퇴 건을 확인'], ['승인: 홈으로 이동', { text: '대기: "가입 승인 대기 중입니다." 표시', go: 'login/cases/login-pending' }, { text: '거절·탈퇴: "가입 신청이 필요합니다." 표시', go: 'login/cases/login-rejected' }]]
-          ]},
-          { t: 'h3', text: '관리자 로그인' },
-          { t: 'p', text: '관리자 계정은 개발 단계에서 직접 생성하며, 가입 신청으로 만들 수 없습니다.' },
+            ['1', '닉네임과 비밀번호가 입력되어 있음', { text: '로그인 입력 누락', go: 'login/cases/login-empty' }],
+            ['2', '닉네임으로 멤버를 찾고 공통 비밀번호와 일치함', { text: '로그인 실패', go: 'login/cases/login-error' }],
+            ['3', ['멤버의 처리상태 확인', '재신청으로 같은 닉네임이 여러 건이면 대기·승인 건을 먼저 확인하고, 없을 때만 거절·탈퇴 건을 확인'], ['승인 → 홈으로 이동', { text: '대기 → 승인 대기', go: 'login/cases/login-pending' }, { text: '거절·탈퇴 → 거절·탈퇴', go: 'login/cases/login-rejected' }]]
+          ]}
+        ]},
+        { id: 'admin', label: '관리자 로그인 검증', img: 'login-user', blocks: [
+          { t: 'p', text: '관리자 계정은 개발 단계에서 직접 생성하며, 가입 신청으로 만들 수 없습니다. 멤버 데이터를 사용하지 않습니다.' },
           { t: 'table', head: ['순서', '확인 내용', '결과'], rows: [
-            ['1', '닉네임과 비밀번호가 입력되어 있음', { text: '문구: 닉네임과 비밀번호를 입력해 주세요.', go: 'login/cases/login-empty' }],
-            ['2', '관리자 계정의 닉네임과 개인별 비밀번호가 일치함', ['맞으면 홈으로 이동', { text: '맞지 않으면 문구: 닉네임 또는 비밀번호가 올바르지 않습니다.', go: 'login/cases/login-error' }]]
+            ['1', '닉네임과 비밀번호가 입력되어 있음', { text: '로그인 입력 누락', go: 'login/cases/login-empty' }],
+            ['2', '관리자 계정의 닉네임과 개인별 비밀번호가 일치함', ['일치 → 홈으로 이동', { text: '불일치 → 로그인 실패', go: 'login/cases/login-error' }]]
           ]}
         ]}
       ]}
