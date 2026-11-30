@@ -181,7 +181,7 @@ window.GUIDE = {
       ],
       data: { items: [
         { id: 'signup', label: '가입 검증', img: 'signup-form', blocks: [
-          { t: 'p', text: '가입 신청을 접수하기 전에 아래 순서로 확인합니다. 멤버 데이터는 멤버 관리 > 데이터를 참조합니다.' },
+          { t: 'ref', before: '가입 신청을 접수하기 전에 아래 순서로 확인합니다. 멤버 데이터는 ', text: '멤버 관리 > 데이터', go: 'members/data', after: '를 참조합니다.' },
           { t: 'table', head: ['순서', '확인 내용', '실패 시'], rows: [
             ['1', '모든 항목이 입력되어 있음', '문구: 모든 항목을 입력해 주세요.'],
             ['2', '비밀번호가 공통 비밀번호와 일치함', '문구: 비밀번호가 올바르지 않습니다.'],
@@ -194,6 +194,7 @@ window.GUIDE = {
           ]}
         ]},
         { id: 'login', label: '로그인 검증', img: 'login-user', blocks: [
+          { t: 'ref', before: '멤버 데이터는 ', text: '멤버 관리 > 데이터', go: 'members/data', after: '를 참조합니다.' },
           { t: 'h3', text: '사용자 로그인' },
           { t: 'table', head: ['순서', '확인 내용', '결과'], rows: [
             ['1', '닉네임과 비밀번호가 입력되어 있음', '문구: 닉네임과 비밀번호를 입력해 주세요.'],
@@ -237,7 +238,7 @@ window.GUIDE = {
         ]}
       ],
       data: { blocks: [
-        { t: 'p', text: '별도 데이터는 없습니다. 멤버 관리 > 데이터의 "멤버"에서 닉네임과 최근 접속일을 읽어 표시합니다.' }
+        { t: 'ref', before: '별도 데이터는 없습니다. ', text: '멤버 관리 > 데이터', go: 'members/data', after: '의 "멤버"에서 닉네임과 최근 접속일을 읽어 표시합니다.' }
       ]}
     },
     members: {

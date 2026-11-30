@@ -58,6 +58,7 @@
   }
   function block(b) {
     if (b.t === 'p') return '<p>' + esc(b.text) + '</p>';
+    if (b.t === 'ref') return '<p>' + esc(b.before || '') + '<button class="link bold" data-go="' + esc(b.go) + '">' + esc(b.text) + '</button>' + esc(b.after || '') + '</p>';
     if (b.t === 'h3') return '<h3 class="bold">' + esc(b.text) + '</h3>';
     if (b.t === 'table') return table(b);
     if (b.t === 'log') return log(b);
@@ -66,6 +67,7 @@
   }
   function plain(b) {
     if (b.t === 'p' || b.t === 'h3') return [b.text];
+    if (b.t === 'ref') return [(b.before || '') + b.text + (b.after || '')];
     if (b.t === 'table') return b.head.concat([].concat.apply([], b.rows.map(function (r) { return [].concat.apply([], r.map(flat)); })));
     if (b.t === 'log') return [].concat.apply([], b.rows);
     return [];
