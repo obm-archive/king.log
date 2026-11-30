@@ -132,7 +132,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row-head { background: var(--c-fill); color: var(--c-text-sub); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .row-grp { background: var(--c-fill); font-weight: var(--fw-bold); }
 .mo-row { display: none; }
+.vods { display: flex; flex-direction: column; flex: none; }
+.vods-h { display: flex; flex: none; gap: var(--sp-3); }
+.vod-line { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-row); border-bottom: var(--bw) solid var(--c-line); }
+.vod-line:last-child { border-bottom: 0; }
+.grp { align-items: center; padding-top: 0; padding-bottom: 0; }
 .fw-b { font-weight: var(--fw-bold); }
+.mo-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .c-xs { flex: none; width: var(--col-xs); }
 .c-s { flex: none; width: var(--col-s); }
 .c-m { flex: none; width: var(--col-m); }
@@ -221,6 +227,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .lnb { display: none; }
   .menu-btn { display: flex; }
   .md-col { grid-template-columns: 1fr; }
+  .pc-row { display: none; }
+  .row-head { display: none; }
+  .mo-row { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
+  .mo-vod { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-2); }
   .pane { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
@@ -235,10 +245,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .g-card:hover { border-color: var(--c-line); }
   .auth-box { padding: var(--sp-3); border: 0; background: transparent; }
   .row { flex-direction: column; align-items: stretch; gap: var(--sp-2); padding: var(--sp-3) 0; }
-  .row-head { display: none; }
-  .pc-row { display: none; }
-  .mo-row { display: flex; }
-  .mo-vod { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-2); }
   .line { display: flex; align-items: center; gap: var(--sp-3); }
   .m-end { margin-left: auto; }
   .m-label { display: inline; margin-right: var(--sp-1); color: var(--c-text-mute); }

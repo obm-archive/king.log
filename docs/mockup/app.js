@@ -452,7 +452,7 @@
     var picks = state.ops.filter(function (o) { return state.sel['o' + o.id]; });
     var offDel = picks.length ? '' : 'disabled';
     h += toolbar(pg.total, picks.length, btn('선택삭제', 'ops-del-bulk', offDel, 'btn-secondary is-danger'));
-    h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-n">다시보기번호</span><span class="c-title">제목</span><span class="c-n">처리상태</span><span class="c-n">게시상태</span><span class="c-d">처리시작일시</span><span class="c-d">처리완료일시</span><span class="c-act c-act-w">관리</span></div>';
+    h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-title">제목</span><span class="c-n">게시상태</span><span class="vods-h"><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-d">처리시작일시</span><span class="c-d">처리완료일시</span></span><span class="c-act c-act-w">관리</span></div>';
     if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (o) {
       var act = '';
@@ -461,26 +461,20 @@
       var box = !opsBusy(o) ? '<label class="check"><input type="checkbox" data-sel="o' + o.id + '"' + (state.sel['o' + o.id] ? ' checked' : '') + '></label>' : '';
       var chipPub = '<span class="chip">' + (o.hidden ? '숨김' : '공개') + '</span>';
       var dt = function (x) { return x ? esc(x.slice(0, 16)) : '-'; };
-      h += '<div class="row row-grp pc-row">' +
-        '<span class="c-xs">' + box + '</span><span class="c-n"></span><span class="c-title">' + esc(o.title) + '</span>' +
-        '<span class="c-n"></span><span class="c-n">' + chipPub + '</span><span class="c-d"></span><span class="c-d"></span>' +
-        '<span class="c-act c-act-w">' + act + '</span></div>';
+      var pcv = '';
       var mo = '';
       o.vods.forEach(function (v) {
         var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary btn-chip" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
         var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
-        h += '<div class="row pc-row">' +
-          '<span class="c-xs"></span><span class="c-n">' + v.no + '</span><span class="c-title">' + esc(v.title) + '</span>' +
-          '<span class="c-n">' + chipSt + '</span><span class="c-n"></span>' +
-          '<span class="c-d">' + dt(v.start) + '</span><span class="c-d">' + dt(v.end) + '</span>' +
-          '<span class="c-act c-act-w">' + (redo ? rbtn('재처리', 'post-redo', v.no) : '') + '</span></div>';
+        pcv += '<div class="vod-line"><span class="c-s">' + v.no + '</span><span class="c-s inline">' + chipSt + redo + '</span><span class="c-d">' + dt(v.start) + '</span><span class="c-d">' + dt(v.end) + '</span></div>';
         mo += '<div class="mo-vod">' +
-          line('<span>' + v.no + '</span><span class="m-end inline">' + chipSt + redo + '</span>') +
-          line(ml('처리시작일시') + '<span class="m-end">' + dt(v.start) + '</span>') +
-          line(ml('처리완료일시') + '<span class="m-end">' + dt(v.end) + '</span>') + '</div>';
+          '<div class="mo-line"><span>' + v.no + '</span><span class="inline">' + chipSt + redo + '</span></div>' +
+          '<div class="mo-line"><span class="mute">처리시작일시</span><span>' + dt(v.start) + '</span></div>' +
+          '<div class="mo-line"><span class="mute">처리완료일시</span><span>' + dt(v.end) + '</span></div></div>';
       });
+      h += '<div class="row pc-row grp"><span class="c-xs">' + box + '</span><span class="c-title fw-b">' + esc(o.title) + '</span><span class="c-n">' + chipPub + '</span><span class="vods">' + pcv + '</span><span class="c-act c-act-w">' + act + '</span></div>';
       h += '<div class="row mo-row">' +
-        line(box + '<span class="c-title fw-b">' + esc(o.title) + '</span><span class="m-end">' + chipPub + '</span>') +
+        '<div class="mo-line"><span class="inline">' + box + '<b>' + esc(o.title) + '</b></span>' + chipPub + '</div>' +
         mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));
