@@ -461,7 +461,7 @@
       var box = !opsBusy(o) ? '<label class="check"><input type="checkbox" data-sel="o' + o.id + '"' + (state.sel['o' + o.id] ? ' checked' : '') + '></label>' : '';
       var chipPub = '<span class="chip">' + (o.hidden ? '숨김' : '공개') + '</span>';
       h += '<div class="row row-grp">' +
-        line('<span class="c-xs">' + box + '</span><span class="c-n c-hide"></span><span class="c-title">' + esc(o.title) + '<div class="mute">다시보기 ' + o.vods.length + '건</div></span><span class="m-chips m-end">' + chipPub + '</span>') +
+        line('<span class="c-xs">' + box + '</span><span class="c-n c-hide"></span><span class="c-title">' + esc(o.title) + '</span><span class="m-chips m-end">' + chipPub + '</span>') +
         '<span class="c-n c-hide"></span><span class="c-n c-hide">' + chipPub + '</span><span class="c-d c-hide"></span><span class="c-d c-hide"></span>' +
         '<span class="c-act c-act-w">' + act + '</span></div>';
       o.vods.forEach(function (v) {
@@ -469,10 +469,9 @@
         var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
         h += '<div class="row">' +
           line('<span class="c-xs"></span><span class="c-n c-hide">' + v.no + '</span><span class="c-title">' + esc(v.title) + '</span><span class="m-chips m-end">' + chipSt + '</span>') +
-          line(ml('다시보기번호') + '<span class="m-end m-only">' + v.no + '</span>') +
+          line('<span class="m-only mute">' + v.no + (v.start ? ' · ' + esc(v.start.slice(0, 16)) + ' ~ ' + (v.end ? esc(v.end.slice(0, 16)) : '-') : '') + '</span>') +
           '<span class="c-n c-hide">' + chipSt + '</span><span class="c-n c-hide"></span>' +
-          line(ml('처리시작일시') + '<span class="c-d m-end">' + (v.start ? esc(v.start.slice(0, 16)) : '-') + '</span>') +
-          line(ml('처리완료일시') + '<span class="c-d m-end">' + (v.end ? esc(v.end.slice(0, 16)) : '-') + '</span>') +
+          '<span class="c-d c-hide">' + (v.start ? esc(v.start.slice(0, 16)) : '-') + '</span><span class="c-d c-hide">' + (v.end ? esc(v.end.slice(0, 16)) : '-') + '</span>' +
           '<span class="c-act c-act-w">' + vact + '</span></div>';
       });
     });
