@@ -279,7 +279,7 @@
       });
       var pg = pageOf(hits, q);
       h += toolbar(pg.total, null);
-      if (!hits.length) h += '<div class="notice">검색 결과가 없습니다. 다른 조건으로 검색해 보세요.</div>';
+      if (!hits.length) h += '<div class="notice">콘텐츠가 없습니다.</div>';
       else h += '<div class="gallery">' + pg.items.map(function (x) {
         return card(x.p, x.segs.length ? '일치 구간 ' + x.segs.length + '건' : '', x.segs.length ? x.segs[0] : undefined);
       }).join('') + '</div>' + pager(pg, 'search?' + ['r=' + r].concat(['q', 'from', 'to', 'cat'].filter(function (k) { return q[k]; }).map(function (k) { return k + '=' + encodeURIComponent(q[k]); })).join('&'));
@@ -370,7 +370,7 @@
     if (t === 'ok') head = '<span class="c-xs"><label class="check"><input type="checkbox" data-act="sel-all"></label></span><span class="c-fill">닉네임</span><span class="c-s">가입일</span><span class="c-d">최근 접속일</span><span class="c-act">관리</span>';
     if (t === 'out') head = '<span class="c-fill">닉네임</span><span class="c-s">처리상태</span><span class="c-s">가입일</span><span class="c-s">처리일</span>';
     h += '<div class="list"><div class="row row-head">' + head + '</div>';
-    if (!list.length) h += '<div class="row mute">해당하는 멤버가 없습니다.</div>';
+    if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (m) {
       var nick = '<span class="c-fill bold">' + esc(m.nick) + '</span>';
       var row = '';
@@ -431,7 +431,7 @@
     var offDel = picks.length ? '' : 'disabled';
     h += toolbar(pg.total, picks.length, btn('선택삭제', 'ops-del-bulk', offDel, 'btn-secondary is-danger'));
     h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-n">다시보기번호</span><span class="c-title">제목</span><span class="c-n">처리상태</span><span class="c-n">게시상태</span><span class="c-d">처리시작일시</span><span class="c-d">처리완료일시</span><span class="c-act c-act-w">관리</span></div>';
-    if (!list.length) h += '<div class="row mute">해당하는 방송이 없습니다.</div>';
+    if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (o) {
       var act = '';
       if (o.st === '완료') act += o.hidden ? rbtn('공개', 'ops-show', o.no) : rbtn('숨김', 'ops-hide', o.no);
@@ -519,14 +519,14 @@
     'menu-close': function () { state.menu = false; render(); },
     seek: function (el) { toast(el.getAttribute('data-v') + ' 시점으로 이동'); },
     'post-hide': function () { toast('숨김 처리했습니다'); },
-    'post-redo': function () { toast('재처리를 요청했습니다'); },
+    'post-redo': function () { toast('재처리 요청했습니다'); },
     'ops-hide': function (el) { setOps(el, true); toast('숨김 처리했습니다'); },
-    'ops-show': function (el) { setOps(el, false); toast('공개했습니다'); },
+    'ops-show': function (el) { setOps(el, false); toast('공개 처리했습니다'); },
     'fail-toggle': function () { state.failOpen = !state.failOpen; render(); },
     pub: function (el) { state.pub = el.getAttribute('data-v'); state.sel = {}; render(); },
     'ops-del-bulk': function () {
       var ids = selectedIds('o');
-      state.modal = { kind: 'confirm', what: 'ops', title: '방송 삭제', yes: '삭제', ids: ids, text: '선택한 ' + ids.length + '건을 삭제합니다.' }; render();
+      state.modal = { kind: 'confirm', what: 'ops', title: '방송 삭제', yes: '삭제', ids: ids, text: ids.length + '건을 삭제합니다.' }; render();
     },
     'osel-all': function (el) {
       var on = el.checked, q = parse().q, t = q.t || 'all';
@@ -535,7 +535,7 @@
       render();
     },
     'ops-del': function (el) {
-      state.modal = { kind: 'confirm', what: 'ops', title: '방송 삭제', yes: '삭제', ids: [+el.getAttribute('data-id')], text: '이 방송을 삭제합니다.' }; render();
+      state.modal = { kind: 'confirm', what: 'ops', title: '방송 삭제', yes: '삭제', ids: [+el.getAttribute('data-id')], text: '1건을 삭제합니다.' }; render();
     },
     'term-add': function () { state.form.tname = ''; state.form.ttype = TERM_TYPES[0]; state.form.tdesc = ''; state.err = ''; state.modal = { kind: 'term', id: 0 }; render(); },
     'term-edit': function (el) {
@@ -561,17 +561,17 @@
     },
     'modal-close': function () { state.modal = null; state.err = ''; render(); },
     'm-approve': function (el) { setMember(el.getAttribute('data-id'), 'ok'); render(); toast('승인했습니다'); },
-    'm-approve-bulk': function () { selectedIds('m').forEach(function (id) { setMember(id, 'ok'); }); state.sel = {}; render(); toast('선택한 멤버를 승인했습니다'); },
-    'm-reject-bulk': function () { selectedIds('m').forEach(function (id) { setMember(id, 'out', '거절'); }); state.sel = {}; render(); toast('선택한 멤버를 거절했습니다'); },
+    'm-approve-bulk': function () { selectedIds('m').forEach(function (id) { setMember(id, 'ok'); }); state.sel = {}; render(); toast('승인했습니다'); },
+    'm-reject-bulk': function () { selectedIds('m').forEach(function (id) { setMember(id, 'out', '거절'); }); state.sel = {}; render(); toast('거절했습니다'); },
     'm-reject': function (el) { setMember(el.getAttribute('data-id'), 'out', '거절'); render(); toast('거절했습니다'); },
-    withdraw: function (el) { state.modal = { kind: 'confirm', what: 'member', title: '탈퇴 처리', yes: '탈퇴', ids: [+el.getAttribute('data-id')], text: '선택한 1명을 탈퇴 처리합니다. 탈퇴한 멤버는 다시 가입 신청할 수 있습니다.' }; render(); },
+    withdraw: function (el) { state.modal = { kind: 'confirm', what: 'member', title: '탈퇴 처리', yes: '탈퇴', ids: [+el.getAttribute('data-id')], text: '1건을 탈퇴 처리합니다.' }; render(); },
     'withdraw-bulk': function () {
       var ids = selectedIds('m');
-      state.modal = { kind: 'confirm', what: 'member', title: '탈퇴 처리', yes: '탈퇴', ids: ids, text: '선택한 ' + ids.length + '명을 탈퇴 처리합니다. 탈퇴한 멤버는 다시 가입 신청할 수 있습니다.' }; render();
+      state.modal = { kind: 'confirm', what: 'member', title: '탈퇴 처리', yes: '탈퇴', ids: ids, text: ids.length + '건을 탈퇴 처리합니다.' }; render();
     },
     'gdel-bulk': function () {
       var ids = selectedIds('g');
-      state.modal = { kind: 'confirm', what: 'term', title: '용어 삭제', yes: '삭제', ids: ids, text: '선택한 ' + ids.length + '건을 삭제합니다.' }; render();
+      state.modal = { kind: 'confirm', what: 'term', title: '용어 삭제', yes: '삭제', ids: ids, text: ids.length + '건을 삭제합니다.' }; render();
     },
     'confirm-yes': function () {
       var m = state.modal;

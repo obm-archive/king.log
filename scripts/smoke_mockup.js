@@ -49,9 +49,9 @@ nav('home?r=admin');ok(txt().includes('멤버 관리')&&txt().includes('처리 �
 // 검색
 nav('search?r=user');ok($('[data-f="q"]').placeholder==='이 얘기 언제 했더라?'&&($('[data-f="from"]').compareDocumentPosition($('[data-f="q"]'))&4)!==0,'search: keyword below dates, no placeholder');ok(!!$('[data-f="from"]')&&!!$('[data-f="to"]')&&!!$('[data-f="cat"]'),'search: keyword + date range + category');
 setf('q','캠핑장');click(byAct('search'));settle();ok(/전체 \d+건/.test(txt())&&$$('.g-card').length>0,'search hits as gallery');
-nav('search?r=user&q=없는검색어');ok(txt().includes('검색 결과가 없습니다'),'no result state');
+nav('search?r=user&q=없는검색어');ok(txt().includes('콘텐츠가 없습니다'),'no result state');
 nav('search?r=user&from=2026-11-20&to=2026-11-26&cat=talk');const dn=$$('.g-card').length;ok(dn>0&&dn<12,'date+category filter ('+dn+')');
-nav('search?r=user&from=2030-01-01');ok(txt().includes('검색 결과가 없습니다'),'date filter excludes');
+nav('search?r=user&from=2030-01-01');ok(txt().includes('콘텐츠가 없습니다'),'date filter excludes');
 // 목록 공통: 건수 줄 · 페이지 · 선택
 nav('home?r=user');ok(txt().includes('전체 12건')&&$$('.pager-btn').length===4,'home: total + pager (2 pages)');
 nav('home?r=user&p=2');ok($$('.g-card').length===2,'home: last page 2 cards');
@@ -88,7 +88,7 @@ nav('ops?r=admin&t=todo');ok($$('.chip').every(c=>c.textContent!=='완료'),'ops
 nav('ops?r=admin&t=all');click($('[data-act="pub"][data-v="hide"]'));ok($$('[data-act="ops-show"]').length===1&&txt().includes('전체 5건'),'ops: hide filter lists 5, 1 publishable');click(byAct('ops-show'));ok($$('[data-act="ops-show"]').length===0,'publish removes from hide filter');
 nav('ops?r=admin&t=todo');ok(!$('[data-act="pub"]'),'ops todo tab has no publish filter');
 nav('ops?r=admin&t=all');click($('[data-act="pub"][data-v=""]'));$$('[data-sel^="o"]')[0].checked=true;$$('[data-sel^="o"]')[0].dispatchEvent(new w.Event('change',{bubbles:true}));ok(!$('[data-act="ops-del-bulk"]').disabled&&!$('[data-act="ops-hide-bulk"]'),'ops: select -> delete on, no bulk hide');
-click(byAct('ops-del-bulk'));ok(txt().includes('선택한 1건을 삭제합니다.'),'ops bulk delete confirm');click(byAct('confirm-yes'));ok(txt().includes('전체 5건'),'ops bulk delete removes');
+click(byAct('ops-del-bulk'));ok(txt().includes('1건을 삭제합니다.'),'ops bulk delete confirm');click(byAct('confirm-yes'));ok(txt().includes('전체 5건'),'ops bulk delete removes');
 // 미정의 클래스
 const undef=[...used].filter(c=>!defined.has(c));
 ok(undef.length===0,'all DOM classes defined in CSS '+(undef.length?JSON.stringify(undef):''));
