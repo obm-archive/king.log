@@ -36,6 +36,17 @@ JOBS = [
     ('members-toast-approve',  'members?r=admin&t=pending', ['[data-act="m-approve"]']),
     ('members-toast-reject',   'members?r=admin&t=pending', ['[data-act="m-reject"]']),
     ('members-toast-withdraw', 'members?r=admin&t=ok', ['[data-act="withdraw"]', '[data-act="confirm-yes"]']),
+    ('login-user',       'login', []),
+    ('login-empty',      'login', ['[data-act="login-user"]']),
+    ('login-error',      'login?s=error', []),
+    ('login-pending',    'login?s=pending', []),
+    ('login-rejected',   'login?s=rejected', []),
+    ('signup-form',      'login?tab=signup', []),
+    ('signup-empty',     'login?tab=signup', ['[data-act="signup"]']),
+    ('signup-pw',        'login?tab=signup', ['fill:[data-f="nick"]||새닉네임', 'fill:[data-f="pw"]||0000', '[data-act="grade"][data-v="Y"]', 'fill:[data-f="link"]||https://cafe.naver.com/test', '[data-act="signup"]']),
+    ('signup-dup',       'login?tab=signup', ['fill:[data-f="nick"]||회원05', 'fill:[data-f="pw"]||1234', '[data-act="grade"][data-v="Y"]', 'fill:[data-f="link"]||https://cafe.naver.com/test', '[data-act="signup"]']),
+    ('signup-done',      'login?tab=signup&s=done', []),
+    ('me-user',          'me?r=user', []),
     ('ops-all',          'ops?r=admin&t=all', []),
     ('ops-done',         'ops?r=admin&t=done', []),
     ('ops-todo',         'ops?r=admin&t=todo', []),
@@ -69,9 +80,13 @@ def main():
                         page.route('**/mockup/app.js', with_fails(EXTRA_FAILS[name]))
                     page.goto(f'http://localhost:{PORT}/mockup/index.html#/{hash_}')
                     page.reload()
-                    page.wait_for_selector('.header')
+                    page.wait_for_selector('.header, .auth')
                     for sel in clicks:
-                        page.locator(sel).first.click()
+                        if sel.startswith('fill:'):  # 'fill:선택자||입력값'
+                            target, text = sel[5:].split('||', 1)
+                            page.fill(target, text)
+                        else:
+                            page.locator(sel).first.click()
                     page.wait_for_timeout(WAIT.get(name, 150))
                     png = page.screenshot()
                     Image.open(io.BytesIO(png)).convert('RGB').save(OUT / f'{name}-{dev}.webp', 'WEBP', quality=82)
