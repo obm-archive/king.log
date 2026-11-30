@@ -209,7 +209,7 @@
     if (q.s === 'error') h += '<div class="notice is-danger">닉네임 또는 비밀번호가 올바르지 않습니다.</div>';
     if (state.err) h += '<div class="notice is-danger">' + esc(state.err) + '</div>';
     if (signup) {
-      h += '<div class="notice is-info">이 서비스는 카페 회원 중 왕자두 등급 이상부터 이용할 수 있습니다. 등급이 미달이면 가입 승인이 거절될 수 있습니다.</div>';
+      h += '<div class="notice is-info">카페 왕자두 등급 이상부터 가입할 수 있습니다.</div>';
     }
     h += '<div class="field"><label class="label">닉네임</label><input class="input" data-f="nick" value="' + val('nick') + '" placeholder="카페 닉네임"></div>';
     h += '<div class="field"><label class="label">비밀번호</label><input class="input" type="password" data-f="pw" value="' + val('pw') + '" placeholder="공통 비밀번호"></div>';
