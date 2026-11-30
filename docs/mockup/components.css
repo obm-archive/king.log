@@ -129,6 +129,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row { display: flex; align-items: center; text-align: left; gap: var(--sp-3); min-height: var(--h-row); padding: var(--sp-2) var(--sp-3); border-bottom: var(--bw) solid var(--c-line); font-size: var(--fs-s); }
 .row:last-child { border-bottom: 0; }
 .row-head { background: var(--c-fill); color: var(--c-text-sub); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+.row-grp { background: var(--c-fill); font-weight: var(--fw-bold); }
 .c-xs { flex: none; width: var(--col-xs); }
 .c-s { flex: none; width: var(--col-s); }
 .c-m { flex: none; width: var(--col-m); }

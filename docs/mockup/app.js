@@ -72,12 +72,24 @@
       { id: 11, nick: '신청자00', st: 'out', joined: '2026-11-01', seen: '', done: '2026-11-02', why: '거절' }
     ],
     ops: [
-      { no: 16372880, title: '대기 중인 방송 예시', st: '대기', cls: '', start: '', end: '', hidden: true },
-      { no: 16372104, title: '처리중인 방송 예시', st: '처리중', cls: 'is-info', start: '2026-11-26 19:00:12', end: '', hidden: true },
-      { no: 16358201, title: '실패한 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-23 20:10:40', end: '', hidden: true, reason: '전사 실패' },
-      { no: 16335020, title: '성인 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-24 06:00:05', end: '', hidden: true, reason: '성인 인증 필요' },
-      { no: 16365315, title: M.post.title, st: '완료', cls: '', start: '2026-11-26 03:40:10', end: '2026-11-26 04:12:51', hidden: false },
-      { no: 16301177, title: '숨김 처리한 방송 예시', st: '완료', cls: '', start: '2026-11-10 20:05:00', end: '2026-11-10 20:41:30', hidden: true }
+      { id: 16372104, title: '처리중인 방송 예시', hidden: true, vods: [
+        { no: 16372104, title: '처리중인 방송 예시', st: '처리중', cls: 'is-info', start: '2026-11-26 19:00:12', end: '' },
+        { no: 16372880, title: '대기 중인 방송 예시', st: '대기', cls: '', start: '', end: '' }
+      ] },
+      { id: 16358201, title: '실패한 방송 예시', hidden: true, vods: [
+        { no: 16358201, title: '실패한 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-23 20:10:40', end: '', reason: '전사 실패' },
+        { no: 16358944, title: '이어서 진행한 방송 예시', st: '완료', cls: '', start: '2026-11-23 20:10:40', end: '2026-11-23 20:48:02' }
+      ] },
+      { id: 16335020, title: '성인 방송 예시', hidden: true, vods: [
+        { no: 16335020, title: '성인 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-24 06:00:05', end: '', reason: '성인 인증 필요' }
+      ] },
+      { id: 16365315, title: M.post.title, hidden: false, vods: [
+        { no: 16365315, title: M.post.title, st: '완료', cls: '', start: '2026-11-26 03:40:10', end: '2026-11-26 04:12:51' },
+        { no: 16365990, title: '이어서 진행한 방송 예시', st: '완료', cls: '', start: '2026-11-26 04:20:00', end: '2026-11-26 04:51:30' }
+      ] },
+      { id: 16301177, title: '숨김 처리한 방송 예시', hidden: true, vods: [
+        { no: 16301177, title: '숨김 처리한 방송 예시', st: '완료', cls: '', start: '2026-11-10 20:05:00', end: '2026-11-10 20:41:30' }
+      ] }
     ]
   };
 
@@ -402,17 +414,25 @@
     return shell('members', 'admin', h + '</div>' + pager(pg, 'members?r=admin&t=' + t));
   }
   function setOps(el, hidden) {
-    var no = +el.getAttribute('data-id');
-    state.ops.forEach(function (o) { if (o.no === no) o.hidden = hidden; });
+    var id = +el.getAttribute('data-id');
+    state.ops.forEach(function (o) { if (o.id === id) o.hidden = hidden; });
     render();
   }
+  function opsDone(o) { return o.vods.every(function (v) { return v.st === '완료'; }); }
+  function opsBusy(o) { return o.vods.some(function (v) { return v.st === '처리중'; }); }
+  function opsRows(t) {
+    var rows = state.ops.filter(function (o) { return t === 'all' || (t === 'done') === opsDone(o); });
+    if (t !== 'todo' && state.pub) rows = rows.filter(function (o) { return (state.pub === 'hide') === o.hidden; });
+    return rows;
+  }
   function failBanner() {
-    var fails = state.ops.filter(function (o) { return o.st === '실패'; });
+    var fails = [];
+    state.ops.forEach(function (o) { o.vods.forEach(function (v) { if (v.st === '실패') fails.push({ post: o.title, v: v }); }); });
     if (!fails.length) return '';
-    var h = '<div class="notice is-danger"><button class="fail-head" data-act="fail-toggle" aria-expanded="' + state.failOpen + '"><span>처리에 실패한 방송이 ' + fails.length + '건 있습니다.</span><span>' + (state.failOpen ? '접기' : '펼치기') + '</span></button>';
+    var h = '<div class="notice is-danger"><button class="fail-head" data-act="fail-toggle" aria-expanded="' + state.failOpen + '"><span>처리에 실패한 다시보기가 ' + fails.length + '건 있습니다.</span><span>' + (state.failOpen ? '접기' : '펼치기') + '</span></button>';
     if (state.failOpen) {
       h += '<div class="fail-list">' + fails.slice(0, 10).map(function (o) {
-        return '<div class="fail-item"><span class="fail-title">' + esc(o.title) + '</span><span>' + o.no + '</span><span>' + esc(o.reason || '기타') + '</span></div>';
+        return '<div class="fail-item"><span class="fail-title">' + esc(o.post) + '</span><span>' + o.v.no + '</span><span>' + esc(o.v.reason || '기타') + '</span></div>';
       }).join('') + '</div>';
       if (fails.length > 10) h += '<div class="fail-more">나머지 ' + (fails.length - 10) + '건은 대기·처리중·실패 탭에서 확인합니다.</div>';
     }
@@ -422,36 +442,39 @@
     var t = q.t || 'all';
     var h = '<h1 class="title">처리 현황</h1>' + failBanner();
     h += tabs([['all', '전체', 'ops?r=admin&t=all'], ['done', '완료', 'ops?r=admin&t=done'], ['todo', '대기·처리중·실패', 'ops?r=admin&t=todo']], t);
-    var list = state.ops.filter(function (o) {
-      return t === 'all' || (t === 'done' ? o.st === '완료' : o.st !== '완료');
-    });
+    var list = opsRows(t);
     if (t !== 'todo') {
       h += '<div class="inline">' + [['', '전체'], ['open', '공개'], ['hide', '숨김']].map(function (x) {
         return '<button class="chip' + (state.pub === x[0] ? ' on' : '') + '" data-act="pub" data-v="' + x[0] + '">' + x[1] + '</button>';
       }).join('') + '</div>';
-      list = list.filter(function (o) { return !state.pub || (state.pub === 'hide') === o.hidden; });
     }
     var pg = pageOf(list, q);
-    var picks = state.ops.filter(function (o) { return state.sel['o' + o.no]; });
+    var picks = state.ops.filter(function (o) { return state.sel['o' + o.id]; });
     var offDel = picks.length ? '' : 'disabled';
     h += toolbar(pg.total, picks.length, btn('선택삭제', 'ops-del-bulk', offDel, 'btn-secondary is-danger'));
     h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-n">다시보기번호</span><span class="c-title">제목</span><span class="c-n">처리상태</span><span class="c-n">게시상태</span><span class="c-d">처리시작일시</span><span class="c-d">처리완료일시</span><span class="c-act c-act-w">관리</span></div>';
     if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (o) {
       var act = '';
-      if (o.st === '완료') act += o.hidden ? rbtn('공개', 'ops-show', o.no) : rbtn('숨김', 'ops-hide', o.no);
-      if (o.st === '완료' || o.st === '실패') act += rbtn('재처리', 'post-redo', o.no);
-      if (o.st !== '처리중') act += rbtn('삭제', 'ops-del', o.no, 'btn-secondary is-danger');
-      var box = o.st !== '처리중' ? '<label class="check"><input type="checkbox" data-sel="o' + o.no + '"' + (state.sel['o' + o.no] ? ' checked' : '') + '></label>' : '';
-      var chipSt = '<span class="chip ' + o.cls + '">' + o.st + '</span>';
+      if (opsDone(o)) act += o.hidden ? rbtn('공개', 'ops-show', o.id) : rbtn('숨김', 'ops-hide', o.id);
+      if (!opsBusy(o)) act += rbtn('삭제', 'ops-del', o.id, 'btn-secondary is-danger');
+      var box = !opsBusy(o) ? '<label class="check"><input type="checkbox" data-sel="o' + o.id + '"' + (state.sel['o' + o.id] ? ' checked' : '') + '></label>' : '';
       var chipPub = '<span class="chip">' + (o.hidden ? '숨김' : '공개') + '</span>';
-      h += '<div class="row">' +
-        line('<span class="c-xs">' + box + '</span><span class="c-n c-hide">' + o.no + '</span><span class="c-title">' + esc(o.title) + '</span><span class="m-chips m-end">' + chipSt + chipPub + '</span>') +
-        line(ml('다시보기번호') + '<span class="m-end m-only">' + o.no + '</span>') +
-        '<span class="c-n c-hide">' + chipSt + '</span><span class="c-n c-hide">' + chipPub + '</span>' +
-        line(ml('처리시작일시') + '<span class="c-d m-end">' + (o.start ? esc(o.start.slice(0, 16)) : '-') + '</span>') +
-        line(ml('처리완료일시') + '<span class="c-d m-end">' + (o.end ? esc(o.end.slice(0, 16)) : '-') + '</span>') +
+      h += '<div class="row row-grp">' +
+        line('<span class="c-xs">' + box + '</span><span class="c-n c-hide"></span><span class="c-title">' + esc(o.title) + '<div class="mute">다시보기 ' + o.vods.length + '건</div></span><span class="m-chips m-end">' + chipPub + '</span>') +
+        '<span class="c-n c-hide"></span><span class="c-n c-hide">' + chipPub + '</span><span class="c-d c-hide"></span><span class="c-d c-hide"></span>' +
         '<span class="c-act c-act-w">' + act + '</span></div>';
+      o.vods.forEach(function (v) {
+        var vact = v.st === '완료' || v.st === '실패' ? rbtn('재처리', 'post-redo', v.no) : '';
+        var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
+        h += '<div class="row">' +
+          line('<span class="c-xs"></span><span class="c-n c-hide">' + v.no + '</span><span class="c-title">' + esc(v.title) + '</span><span class="m-chips m-end">' + chipSt + '</span>') +
+          line(ml('다시보기번호') + '<span class="m-end m-only">' + v.no + '</span>') +
+          '<span class="c-n c-hide">' + chipSt + '</span><span class="c-n c-hide"></span>' +
+          line(ml('처리시작일시') + '<span class="c-d m-end">' + (v.start ? esc(v.start.slice(0, 16)) : '-') + '</span>') +
+          line(ml('처리완료일시') + '<span class="c-d m-end">' + (v.end ? esc(v.end.slice(0, 16)) : '-') + '</span>') +
+          '<span class="c-act c-act-w">' + vact + '</span></div>';
+      });
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));
   }
@@ -526,7 +549,11 @@
     'menu-close': function () { state.menu = false; render(); },
     seek: function (el) { toast(el.getAttribute('data-v') + ' 시점으로 이동'); },
     'post-hide': function () { toast('숨김 처리했습니다'); },
-    'post-redo': function () { toast('재처리 요청했습니다'); },
+    'post-redo': function (el) {
+      var no = +el.getAttribute('data-id');
+      if (no) state.ops.forEach(function (o) { if (o.vods.some(function (v) { return v.no === no; })) o.hidden = true; });
+      render(); toast('재처리 요청했습니다');
+    },
     'ops-hide': function (el) { setOps(el, true); toast('숨김 처리했습니다'); },
     'ops-show': function (el) { setOps(el, false); toast('공개 처리했습니다'); },
     'fail-toggle': function () { state.failOpen = !state.failOpen; render(); },
@@ -537,8 +564,7 @@
     },
     'osel-all': function (el) {
       var on = el.checked, q = parse().q, t = q.t || 'all';
-      var rows = state.ops.filter(function (o) { return (t === 'all' || (t === 'done' ? o.st === '완료' : o.st !== '완료')) && (t === 'todo' || !state.pub || (state.pub === 'hide') === o.hidden); });
-      pageOf(rows, q).items.forEach(function (o) { if (o.st !== '처리중') state.sel['o' + o.no] = on; });
+      pageOf(opsRows(t), q).items.forEach(function (o) { if (!opsBusy(o)) state.sel['o' + o.id] = on; });
       render();
     },
     'ops-del': function (el) {
@@ -587,7 +613,7 @@
     'confirm-yes': function () {
       var m = state.modal;
       if (m.what === 'member') m.ids.forEach(function (id) { setMember(id, 'out', '탈퇴'); });
-      else if (m.what === 'ops') state.ops = state.ops.filter(function (o) { return m.ids.indexOf(o.no) < 0; });
+      else if (m.what === 'ops') state.ops = state.ops.filter(function (o) { return m.ids.indexOf(o.id) < 0; });
       else state.gloss = state.gloss.filter(function (g) { return m.ids.indexOf(g.id) < 0; });
       state.sel = {}; state.modal = null; render(); toast(m.what === 'member' ? '탈퇴 처리했습니다' : '삭제했습니다');
     },
