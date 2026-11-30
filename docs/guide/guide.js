@@ -114,7 +114,7 @@
     var p = G.pages[r.id], top = '<div class="doc-top"><h1 class="title">' + esc(label(r.id)) + '</h1>';
     if (!p) return '<div class="doc">' + top + '</div><div class="notice">이 화면의 기능정의는 아직 작성하지 않았습니다.</div></div>';
     var tab = TABS.some(function (t) { return t[0] === r.tab; }) ? r.tab : 'overview';
-    var items = tab === 'spec' ? p.spec : tab === 'cases' ? p.cases : null, open = '', img, body;
+    var items = tab === 'spec' ? p.spec : tab === 'cases' ? p.cases : tab === 'data' && p.data.items ? p.data.items : null, open = '', img, body;
     if (items) {
       open = r.sub === '_' ? '' : (items.filter(function (i) { return i.id === r.sub; })[0] || items[0]).id;
       img = (items.filter(function (i) { return i.id === open; })[0] || items[0]).img;
@@ -149,7 +149,8 @@
       u.push({ go: id + '/overview', where: L + ' · 개요', texts: texts(p.overview.blocks) });
       p.spec.forEach(function (s) { u.push({ go: id + '/spec/' + s.id, where: L + ' · 기능정의 · ' + s.label, texts: [s.label].concat(texts(s.blocks)) }); });
       p.cases.forEach(function (s) { u.push({ go: id + '/cases/' + s.id, where: L + ' · 예외상황 · ' + s.label, texts: [s.label].concat(texts(s.blocks)) }); });
-      u.push({ go: id + '/data', where: L + ' · 데이터', texts: texts(p.data.blocks) });
+      if (p.data.items) p.data.items.forEach(function (s) { u.push({ go: id + '/data/' + s.id, where: L + ' · 데이터 · ' + s.label, texts: [s.label].concat(texts(s.blocks)) }); });
+      else u.push({ go: id + '/data', where: L + ' · 데이터', texts: texts(p.data.blocks) });
     });
     return u;
   }
