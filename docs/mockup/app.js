@@ -221,7 +221,8 @@
       h += '<div class="field"><label class="label">가장 최근에 작성한 카페 게시물 링크</label><input class="input" data-f="link" value="' + val('link') + '" placeholder="https://cafe.naver.com/…"></div>';
       h += btn('가입 신청', 'signup', '', 'btn-primary fill');
     } else {
-      h += '<div class="inline">' + btn('사용자 로그인', 'login-user', '', 'btn-primary grow') + btn('관리자 로그인', 'login-admin', '', 'btn-secondary grow') + '</div>';
+      var busy = q.s === 'busy';
+      h += '<div class="inline">' + btn('사용자 로그인', 'login-user', busy ? 'disabled' : '', 'btn-primary grow' + (busy ? ' is-loading' : '')) + btn('관리자 로그인', 'login-admin', busy ? 'disabled' : '', 'btn-secondary grow') + '</div>';
     }
     return h + '</div></main>';
   }
@@ -477,7 +478,9 @@
     var map = { '': vIndex, login: vLogin, home: vHome, search: vSearch, me: vMe, post: vPost, glossary: vGlossary, members: vMembers, ops: vOps };
     var fn = map[p.path] || vIndex;
     document.title = SERVICE;
-    document.getElementById('root').innerHTML = fn(p.q) + vModal();
+    var html = fn(p.q);
+    if (p.q.s === 'loading' && p.path !== 'login') html = html.replace(/(<main class="main[^"]*">)[\s\S]*?(<\/main>)/, '$1<div class="loading"><span class="spin" role="status" aria-label="불러오는 중"></span></div>$2');
+    document.getElementById('root').innerHTML = html + vModal();
   }
   function toast(text) {
     var old = document.getElementById('toast');
