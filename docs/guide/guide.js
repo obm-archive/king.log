@@ -22,8 +22,11 @@
 
   /* 블록 */
   function flat(v) { return Array.isArray(v) ? v : [v]; }
+  function cell(t) {  // 문자열, 또는 { text, go }: 다른 화면·케이스로 이동하는 링크
+    return t && t.go ? '<button class="link" data-go="' + esc(t.go) + '">' + esc(t.text) + '</button>' : esc(t);
+  }
   function lines(v) {
-    return Array.isArray(v) ? v.map(function (t) { return '<div class="li">' + esc(t) + '</div>'; }).join('') : esc(v);
+    return Array.isArray(v) ? v.map(function (t) { return '<div class="li">' + cell(t) + '</div>'; }).join('') : cell(v);
   }
   function table(b) {
     var many = b.head.length > 2;
@@ -68,7 +71,7 @@
   function plain(b) {
     if (b.t === 'p' || b.t === 'h3') return [b.text];
     if (b.t === 'ref') return [(b.before || '') + b.text + (b.after || '')];
-    if (b.t === 'table') return b.head.concat([].concat.apply([], b.rows.map(function (r) { return [].concat.apply([], r.map(flat)); })));
+    if (b.t === 'table') return b.head.concat([].concat.apply([], b.rows.map(function (r) { return [].concat.apply([], r.map(flat)); })).map(function (t) { return t && t.go ? t.text : t; }));
     if (b.t === 'log') return [].concat.apply([], b.rows);
     return [];
   }
