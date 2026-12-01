@@ -60,6 +60,7 @@ JOBS = [
     ('glossary-toast-delete', 'glossary?r=user', ['[data-act="term-del"]', '[data-act="confirm-yes"]']),
     ('glossary-sel',          'glossary?r=user', ['[data-sel^="g"]']),
     ('glossary-empty',        'glossary?r=user', ['[data-sel="g1"]', '[data-sel="g4"]', '[data-sel="g7"]', '[data-sel="g10"]', '[data-act="gdel-bulk"]', '[data-act="confirm-yes"]']),
+    ('post-user',        'post?r=user', []),
     ('ops-all',          'ops?r=admin&t=all', []),
     ('ops-done',         'ops?r=admin&t=done', []),
     ('ops-todo',         'ops?r=admin&t=todo', []),
