@@ -142,6 +142,12 @@
     for (var i = 1; i <= pg.n; i++) h += '<button class="pager-btn' + (i === pg.p ? ' on' : '') + '" data-go="' + esc(base) + '&p=' + i + '">' + i + '</button>';
     return h + '<button class="pager-btn" data-go="' + esc(base) + '&p=' + (pg.p + 1) + '"' + (pg.p >= pg.n ? ' disabled' : '') + '>›</button></div>';
   }
+  // 목록 위 필터 칩: [[값, 라벨], ...], 현재 값, 동작 이름
+  function filterChips(items, cur, act) {
+    return '<div class="inline">' + items.map(function (x) {
+      return '<button class="chip' + (cur === x[0] ? ' on' : '') + '" data-act="' + act + '" data-v="' + x[0] + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
   function toolbar(total, picked, action) {
     return '<div class="inline"><span class="small sub grow nowrap">전체 ' + total + '건' + (picked === null ? '' : ' / 선택 ' + picked + '건') + '</span>' + (action || '') + '</div>';
   }
@@ -378,9 +384,7 @@
     var h = '<h1 class="title">멤버 관리</h1>' + tabs(tabs_.map(function (x) { return [x[0], x[1], 'members?r=admin&t=' + x[0]]; }), t);
     var list = state.members.filter(function (m) { return m.st === t; });
     if (t === 'ok') {
-      h += '<div class="inline">' + [[0, '전체'], [30, '30일 이상 미접속'], [60, '60일 이상 미접속'], [90, '90일 이상 미접속']].map(function (x) {
-        return '<button class="chip' + (state.idle === x[0] ? ' on' : '') + '" data-act="idle" data-v="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div>';
+      h += filterChips([[0, '전체'], [30, '30일 이상 미접속'], [60, '60일 이상 미접속'], [90, '90일 이상 미접속']], state.idle, 'idle');
       list = list.filter(function (m) { return daysAgo(m.seen) >= state.idle; });
     }
     var pg = pageOf(list, q);
@@ -453,9 +457,7 @@
     h += tabs([['all', '전체', 'ops?r=admin&t=all'], ['done', '완료', 'ops?r=admin&t=done'], ['todo', '대기·처리중·실패', 'ops?r=admin&t=todo']], t);
     var list = opsRows(t);
     if (t !== 'todo') {
-      h += '<div class="inline">' + [['', '전체'], ['open', '공개'], ['hide', '숨김']].map(function (x) {
-        return '<button class="chip' + (state.pub === x[0] ? ' on' : '') + '" data-act="pub" data-v="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div>';
+      h += filterChips([['', '전체'], ['open', '공개'], ['hide', '숨김']], state.pub, 'pub');
     }
     var pg = pageOf(list, q);
     var picks = state.ops.filter(function (o) { return state.sel['o' + o.id]; });
