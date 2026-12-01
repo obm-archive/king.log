@@ -358,7 +358,7 @@
     var pg = pageOf(termList(admin), q);
     var ids = pg.items.filter(function (g) { return canEditTerm(g, admin); }).map(function (g) { return g.id; });
     var picked = Object.keys(state.sel).filter(function (k) { return k.charAt(0) === 'g' && state.sel[k]; }).length;
-    var h = '<div class="inline"><h1 class="title grow">용어집</h1></div>';
+    var h = '<h1 class="title">용어집</h1>';
     h += toolbar(pg.total, picked, btn('용어추가', 'term-add', '', 'btn-primary') + btn('선택삭제', 'gdel-bulk', picked ? '' : 'disabled', 'btn-secondary is-danger'));
     h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="gsel-all"></label></span><span class="c-s">용어</span><span class="c-s">유형</span><span class="c-fill">설명</span>' +
       '<span class="c-s c-hide">작성자</span><span class="c-l">관리</span></div>';
