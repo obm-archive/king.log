@@ -123,8 +123,12 @@
   function btn(label, act, extra, kind) {
     return '<button class="btn ' + (kind || 'btn-secondary') + '" data-act="' + act + '" ' + (extra || '') + '>' + esc(label) + '</button>';
   }
-  function rbtn(label, act, id, kind) {
-    return '<button class="btn ' + (kind || 'btn-secondary') + ' m-grow" data-act="' + act + '" data-id="' + id + '">' + esc(label) + '</button>';
+  // 행 안 관리 버튼: 2열 그리드, 개수가 홀수면 첫 버튼을 한 줄 전체로
+  function acts(items) {
+    return items.map(function (b, i) {
+      var wide = items.length % 2 && i === 0 ? ' btn-wide' : '';
+      return '<button class="btn ' + (b[3] || 'btn-secondary') + wide + '" data-act="' + b[1] + '" data-id="' + b[2] + '">' + esc(b[0]) + '</button>';
+    }).join('');
   }
   function line(inner) { return '<div class="line">' + inner + '</div>'; }
   function ml(label) { return '<span class="m-label">' + esc(label) + '</span>'; }
@@ -360,12 +364,11 @@
       '<span class="c-s c-hide">작성자</span><span class="c-l">관리</span></div>';
     if (!pg.items.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (g) {
-      var acts = '';
       var can = canEditTerm(g, admin);
-      if (can) acts += rbtn('수정', 'term-edit', g.id) + rbtn('삭제', 'term-del', g.id, 'btn-secondary is-danger');
+      var ab = can ? acts([['수정', 'term-edit', g.id], ['삭제', 'term-del', g.id, 'btn-secondary is-danger']]) : '';
       var box = can ? '<label class="check"><input type="checkbox" data-sel="g' + g.id + '"' + (state.sel['g' + g.id] ? ' checked' : '') + '></label>' : '';
-      h += '<div class="row">' + line('<span class="c-xs">' + box + '</span><span class="c-s bold">' + esc(g.term) + '</span><span class="c-s m-end"><span class="chip">' + esc(g.type) + '</span></span>') +
-        '<span class="c-fill">' + esc(g.desc) + '</span><span class="c-s c-hide">' + esc(g.author) + '</span><span class="c-l c-act">' + acts + '</span></div>';
+      h += '<div class="row">' + line('<span class="c-xs">' + box + '</span><span class="c-s bold">' + esc(g.term) + '</span><span class="c-s m-end fix"><span class="chip">' + esc(g.type) + '</span></span>') +
+        '<span class="c-fill">' + esc(g.desc) + '</span><span class="c-s c-hide">' + esc(g.author) + '</span><span class="c-l c-act">' + ab + '</span></div>';
     });
     return shell('glossary', r, h + '</div>' + pager(pg, 'glossary?r=' + r));
   }
@@ -399,12 +402,12 @@
           line(ml('등급 답변') + '<span class="c-s m-end">' + esc(m.grade) + '</span>') +
           line(ml('최근 게시물') + '<span class="c-s m-end"><button class="link" data-act="seek" data-v="링크">링크</button></span>') +
           '<span class="c-m c-hide">' + esc(m.joined) + '</span>' +
-          '<span class="c-l c-act">' + rbtn('승인', 'm-approve', m.id, 'btn-primary') + rbtn('거절', 'm-reject', m.id, 'btn-secondary is-danger') + '</span>';
+          '<span class="c-l c-act">' + acts([['승인', 'm-approve', m.id, 'btn-primary'], ['거절', 'm-reject', m.id, 'btn-secondary is-danger']]) + '</span>';
       }
       if (t === 'ok') {
         row = line('<span class="c-xs"><label class="check"><input type="checkbox" data-sel="m' + m.id + '"' + (state.sel['m' + m.id] ? ' checked' : '') + '></label></span>' + nick + '<span class="c-m m-end">' + esc(m.joined) + '</span>') +
           line(ml('최근 접속일') + '<span class="c-l nowrap m-end">' + esc(m.seen) + ' <span class="mute">(' + daysAgo(m.seen) + '일 전)</span></span>') +
-          '<span class="c-l c-act">' + rbtn('탈퇴', 'withdraw', m.id, 'btn-secondary is-danger') + '</span>';
+          '<span class="c-l c-act">' + acts([['탈퇴', 'withdraw', m.id, 'btn-secondary is-danger']]) + '</span>';
       }
       if (t === 'out') {
         row = line(nick + '<span class="c-m m-end m-only">' + esc(m.joined) + '</span>') +
@@ -461,10 +464,11 @@
     h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-fill">제목</span><span class="c-s">게시상태</span><span class="c-s">처리상태</span><span class="vods-h"><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-m">처리시작일시</span><span class="c-m">처리완료일시</span><span class="c-s">관리</span></span><span class="c-l">관리</span></div>';
     if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (o) {
-      var act = '';
-      if (opsDone(o)) act += o.hidden ? rbtn('공개', 'ops-show', o.id) : rbtn('숨김', 'ops-hide', o.id);
-      if (o.st === '완료' || o.st === '실패') act += rbtn('재처리', 'ops-redo', o.id);
-      if (!opsBusy(o)) act += rbtn('삭제', 'ops-del', o.id, 'btn-secondary is-danger');
+      var al = [];
+      if (opsDone(o)) al.push(o.hidden ? ['공개', 'ops-show', o.id] : ['숨김', 'ops-hide', o.id]);
+      if (o.st === '완료' || o.st === '실패') al.push(['재처리', 'ops-redo', o.id]);
+      if (!opsBusy(o)) al.push(['삭제', 'ops-del', o.id, 'btn-secondary is-danger']);
+      var act = acts(al);
       var box = !opsBusy(o) ? '<label class="check"><input type="checkbox" data-sel="o' + o.id + '"' + (state.sel['o' + o.id] ? ' checked' : '') + '></label>' : '';
       var chipPub = '<span class="chip">' + (o.hidden ? '숨김' : '공개') + '</span>';
       var chipPost = '<span class="chip ' + o.cls + '">' + o.st + '</span>';
@@ -476,13 +480,13 @@
         var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
         pcv += '<div class="vod-line"><span class="c-s">' + v.no + '</span><span class="c-s inline">' + chipSt + '</span><span class="c-m">' + dt(v.start) + '</span><span class="c-m">' + dt(v.end) + '</span><span class="c-s">' + redo + '</span></div>';
         mo += '<div class="mo-vod">' +
-          '<div class="mo-line"><span>' + v.no + '</span><span class="inline">' + chipSt + redo + '</span></div>' +
+          '<div class="mo-line"><span class="grow">' + v.no + '</span><span class="inline fix">' + chipSt + redo + '</span></div>' +
           '<div class="mo-line"><span class="mute">처리시작일시</span><span>' + dt(v.start) + '</span></div>' +
           '<div class="mo-line"><span class="mute">처리완료일시</span><span>' + dt(v.end) + '</span></div></div>';
       });
       h += '<div class="row pc-row row-grp"><span class="c-xs">' + box + '</span><span class="c-fill bold">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-l c-act">' + act + '</span></div>';
       h += '<div class="row mo-row">' +
-        '<div class="mo-line"><span class="inline">' + box + '<b>' + esc(o.title) + '</b></span><span class="inline">' + chipPost + chipPub + '</span></div>' +
+        '<div class="mo-line"><span class="inline grow">' + box + '<b class="grow">' + esc(o.title) + '</b></span><span class="inline fix">' + chipPost + chipPub + '</span></div>' +
         mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));

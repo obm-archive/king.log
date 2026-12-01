@@ -37,7 +37,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .media { display: grid; grid-template-columns: 2fr 3fr; gap: var(--sp-4); align-items: start; }
 .stack { display: flex; flex-direction: column; gap: var(--sp-3); }
 .inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-.grow { flex: 1; min-width: 0; }
+.grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fix { flex: none; }
 .end { margin-left: auto; }
 
 /* ── 헤더 (로고 · 프로필 · 로그아웃) ── */
@@ -102,7 +103,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .check { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-s); }
 
 /* ── 칩(태그 포함) ── */
-.chip { display: inline-flex; white-space: nowrap; align-items: center; height: var(--h-chip); padding: 0 var(--sp-2); background: var(--c-surface); border: var(--bw) solid var(--c-line-strong); border-radius: var(--r-control); font-size: var(--fs-xs); color: var(--c-text-sub); }
+.chip { display: inline-flex; white-space: nowrap; align-items: center; flex: none; height: var(--h-chip); padding: 0 var(--sp-2); background: var(--c-surface); border: var(--bw) solid var(--c-line-strong); border-radius: var(--r-control); font-size: var(--fs-xs); color: var(--c-text-sub); }
 
 /* ── 카드 · 안내 · 인용 ── */
 .card { background: var(--c-surface); border: var(--bw) solid var(--c-line); border-radius: var(--r-card); padding: var(--sp-3); }
@@ -138,10 +139,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row-grp { align-items: center; padding-top: 0; padding-bottom: 0; }
 .mo-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .c-xs { flex: none; width: var(--col-xs); }
-.c-s { flex: none; width: var(--col-s); }
-.c-m { flex: none; width: var(--col-m); }
-.c-l { flex: none; width: var(--col-l); }
-.c-act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.c-s { flex: none; width: var(--col-s); overflow-wrap: anywhere; }
+.c-m { flex: none; width: var(--col-m); overflow-wrap: anywhere; }
+.c-l { flex: none; width: var(--col-l); overflow-wrap: anywhere; }
+.c-act { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); }
+.btn-wide { grid-column: 1 / -1; }
 .c-fill { flex: 1; min-width: var(--col-fill-min); overflow-wrap: anywhere; }
 .line { display: contents; }
 .m-label { display: none; }
@@ -242,10 +244,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .m-end { margin-left: auto; }
   .m-label { display: inline; margin-right: var(--sp-1); color: var(--c-text-mute); }
   .m-only { display: inline; }
-  .c-xs, .c-s, .c-m, .c-l { flex: none; width: auto; min-width: 0; }
+  .c-s, .c-m, .c-l { flex: 0 1 auto; width: auto; min-width: 0; }
+  .c-xs { width: auto; min-width: 0; }
+  .fix { flex: none; }
   .c-fill { min-width: 0; }
   .c-act { width: 100%; }
-  .m-grow { flex: 1; }
   .search { display: none; }
   .search-open { display: flex; flex: 1; width: auto; }
   .search-btn { display: flex; }
