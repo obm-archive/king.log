@@ -484,7 +484,7 @@
           '<div class="mo-line"><span class="mute">처리시작일시</span><span>' + dt(v.start) + '</span></div>' +
           '<div class="mo-line"><span class="mute">처리완료일시</span><span>' + dt(v.end) + '</span></div></div>';
       });
-      h += '<div class="row pc-row row-grp"><span class="c-xs">' + box + '</span><span class="c-fill bold">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-l c-act">' + act + '</span></div>';
+      h += '<div class="row pc-row row-grp"><span class="c-xs">' + box + '</span><span class="c-fill bold">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-l c-act act-grp">' + act + '</span></div>';
       h += '<div class="row mo-row">' +
         '<div class="mo-line"><span class="inline grow">' + box + '<b class="grow">' + esc(o.title) + '</b></span><span class="inline fix">' + chipPost + chipPub + '</span></div>' +
         mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';

@@ -143,6 +143,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .c-m { flex: none; width: var(--col-m); overflow-wrap: anywhere; }
 .c-l { flex: none; width: var(--col-l); overflow-wrap: anywhere; }
 .c-act { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); }
+.act-grp { margin: var(--sp-2) 0; }
 .btn-wide { grid-column: 1 / -1; }
 .c-fill { flex: 1; min-width: var(--col-fill-min); overflow-wrap: anywhere; }
 .line { display: contents; }
