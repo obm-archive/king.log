@@ -461,7 +461,7 @@
     var picks = state.ops.filter(function (o) { return state.sel['o' + o.id]; });
     var offDel = picks.length ? '' : 'disabled';
     h += toolbar(pg.total, picks.length, btn('선택삭제', 'ops-del-bulk', offDel, 'btn-secondary is-danger'));
-    h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-fill">제목</span><span class="c-s">게시상태</span><span class="c-s">처리상태</span><span class="vods-h"><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-m">처리시작일시</span><span class="c-m">처리완료일시</span><span class="c-s">관리</span></span><span class="c-l">관리</span></div>';
+    h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-fill">제목</span><span class="c-s">게시상태</span><span class="c-s">처리상태</span><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-m">처리시작일시</span><span class="c-m">처리완료일시</span><span class="c-s">관리</span><span class="c-l">관리</span></div>';
     if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (o) {
       var al = [];
@@ -473,21 +473,18 @@
       var chipPub = '<span class="chip">' + (o.hidden ? '숨김' : '공개') + '</span>';
       var chipPost = '<span class="chip ' + o.cls + '">' + o.st + '</span>';
       var dt = function (x) { return x ? esc(x.slice(0, 16)) : '-'; };
-      var pcv = '';
-      var mo = '';
+      var vl = '';
       o.vods.forEach(function (v) {
         var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary btn-chip" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
-        var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
-        pcv += '<div class="vod-line"><span class="c-s">' + v.no + '</span><span class="c-s inline">' + chipSt + '</span><span class="c-m">' + dt(v.start) + '</span><span class="c-m">' + dt(v.end) + '</span><span class="c-s">' + redo + '</span></div>';
-        mo += '<div class="mo-vod">' +
-          '<div class="mo-line"><span class="grow">' + v.no + '</span><span class="inline fix">' + chipSt + redo + '</span></div>' +
-          '<div class="mo-line"><span class="mute">처리시작일시</span><span>' + dt(v.start) + '</span></div>' +
-          '<div class="mo-line"><span class="mute">처리완료일시</span><span>' + dt(v.end) + '</span></div></div>';
+        vl += '<div class="vod-line">' +
+          line('<span class="c-s">' + v.no + '</span><span class="c-s"><span class="chip ' + v.cls + '">' + v.st + '</span></span><span class="m-end m-only">' + redo + '</span>') +
+          line(ml('처리시작일시') + '<span class="c-m m-end">' + dt(v.start) + '</span>') +
+          line(ml('처리완료일시') + '<span class="c-m m-end">' + dt(v.end) + '</span>') +
+          '<span class="c-s c-hide">' + redo + '</span></div>';
       });
-      h += '<div class="row pc-row"><span class="c-xs">' + box + '</span><span class="c-fill bold">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-l c-act">' + act + '</span></div>';
-      h += '<div class="row mo-row">' +
-        '<div class="mo-line"><span class="inline grow">' + box + '<b class="grow">' + esc(o.title) + '</b></span><span class="inline fix">' + chipPost + chipPub + '</span></div>' +
-        mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';
+      h += '<div class="row">' +
+        line('<span class="c-xs">' + box + '</span><span class="c-fill bold">' + esc(o.title) + '</span><span class="m-end m-only">' + chipPost + '</span><span class="m-only">' + chipPub + '</span>') +
+        '<span class="c-s c-hide">' + chipPub + '</span><span class="c-s c-hide">' + chipPost + '</span><span class="vods">' + vl + '</span><span class="c-l c-act">' + act + '</span></div>';
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));
   }

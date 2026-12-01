@@ -131,12 +131,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row { display: flex; align-items: center; text-align: left; gap: var(--sp-3); min-height: var(--h-row); min-width: min-content; padding: var(--sp-2) var(--sp-3); border-bottom: var(--bw) solid var(--c-line); font-size: var(--fs-s); }
 .row:last-child { border-bottom: 0; }
 .row-head { background: var(--c-fill); color: var(--c-text-sub); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.mo-row { display: none; }
 .vods { display: flex; flex-direction: column; flex: none; align-self: stretch; }
-.vods-h { display: flex; flex: none; gap: var(--sp-3); }
-.vod-line { display: flex; flex: 1; align-items: center; gap: var(--sp-3); min-height: var(--h-control); border-bottom: var(--bw) solid var(--c-line); }
+.vod-line { display: flex; flex: 1; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--bw) solid var(--c-line); }
 .vod-line:last-child { border-bottom: 0; }
-.mo-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .c-xs { flex: none; width: var(--col-xs); }
 .c-s { flex: none; width: var(--col-s); overflow-wrap: anywhere; }
 .c-m { flex: none; width: var(--col-m); overflow-wrap: anywhere; }
@@ -226,10 +223,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 @media (max-width: 768px) {
   .tabbar { display: flex; }
-  .pc-row { display: none; }
   .row-head { display: none; }
-  .mo-vod { display: flex; flex-direction: column; gap: var(--sp-2); padding-top: var(--sp-2); }
-  .mo-row { display: flex; flex-direction: column; align-items: stretch; gap: var(--sp-2); }
   .main { padding: var(--sp-3) var(--sp-3) calc(var(--h-tabbar) + var(--sp-4)); }
   .media { grid-template-columns: 1fr; gap: var(--sp-3); }
   .gallery { grid-template-columns: 1fr; gap: 0; }
@@ -248,6 +242,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .fix { flex: none; }
   .c-fill { min-width: 0; }
   .c-act { width: 100%; }
+  .vods { gap: var(--sp-3); }
+  .vod-line { flex-direction: column; align-items: stretch; gap: var(--sp-2); padding: 0; border-bottom: 0; }
   .search { display: none; }
   .search-open { display: flex; flex: 1; width: auto; }
   .search-btn { display: flex; }
