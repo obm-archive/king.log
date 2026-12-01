@@ -56,6 +56,15 @@ for m in re.finditer(r"(@media[^{]*\{)|([^{}]+)\{[^{}]*\}|(\})", flat):
                 problems.append(f"components.css: 중복 정의 {sel}")
             seen[sel] = True
 
+# 안 쓰는 클래스: components.css에 정의됐으나 어떤 화면 코드에도 없는 것 (동적 조합 접두사는 예외)
+defd = set(re.findall(r"\.([a-z][\w-]*)", re.sub(r"/\*.*?\*/", "", css, flags=re.S))) - {"is-light"}
+corpus = "".join(p.read_text(encoding="utf-8") for p in [root / "app.js", root / "index.html"] + list((root.parent / "guide").glob("*")) if p.suffix in (".js", ".html"))
+dynamic = ("ui-", "zoom-")
+for c in sorted(defd):
+    if c.startswith(dynamic) or re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", corpus):
+        continue
+    problems.append(f"components.css: 안 쓰는 클래스 .{c}")
+
 screens = [root / "app.js", root / "index.html"] + [p for p in (root.parent / "guide").glob("*") if p.suffix in (".js", ".html") and p.name != "content.js"]
 for path in screens:
     name = f"{path.parent.name}/{path.name}"
