@@ -357,7 +357,7 @@
     var h = '<div class="inline"><h1 class="title grow">용어집</h1></div>';
     h += toolbar(pg.total, picked, btn('용어추가', 'term-add', '', 'btn-primary') + btn('선택삭제', 'gdel-bulk', picked ? '' : 'disabled', 'btn-secondary is-danger'));
     h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="gsel-all"></label></span><span class="c-s">용어</span><span class="c-s">유형</span><span class="c-fill">설명</span>' +
-      '<span class="c-s c-hide">작성자</span><span class="c-act">관리</span></div>';
+      '<span class="c-s c-hide">작성자</span><span class="c-l">관리</span></div>';
     if (!pg.items.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (g) {
       var acts = '';
@@ -365,7 +365,7 @@
       if (can) acts += rbtn('수정', 'term-edit', g.id) + rbtn('삭제', 'term-del', g.id, 'btn-secondary is-danger');
       var box = can ? '<label class="check"><input type="checkbox" data-sel="g' + g.id + '"' + (state.sel['g' + g.id] ? ' checked' : '') + '></label>' : '';
       h += '<div class="row">' + line('<span class="c-xs">' + box + '</span><span class="c-s bold">' + esc(g.term) + '</span><span class="c-s m-end"><span class="chip">' + esc(g.type) + '</span></span>') +
-        '<span class="c-fill">' + esc(g.desc) + '</span><span class="c-s c-hide">' + esc(g.author) + '</span><span class="c-act">' + acts + '</span></div>';
+        '<span class="c-fill">' + esc(g.desc) + '</span><span class="c-s c-hide">' + esc(g.author) + '</span><span class="c-l c-act">' + acts + '</span></div>';
     });
     return shell('glossary', r, h + '</div>' + pager(pg, 'glossary?r=' + r));
   }
@@ -386,31 +386,31 @@
     h += t === 'ok' ? toolbar(pg.total, picked, btn('선택탈퇴', 'withdraw-bulk', off, 'btn-secondary is-danger')) :
       t === 'pending' ? toolbar(pg.total, picked, btn('선택승인', 'm-approve-bulk', off, 'btn-primary') + btn('선택거절', 'm-reject-bulk', off, 'btn-secondary is-danger')) : toolbar(pg.total, null);
     var head = '';
-    if (t === 'pending') head = '<span class="c-xs"><label class="check"><input type="checkbox" data-act="sel-all"></label></span><span class="c-fill">닉네임</span><span class="c-s">등급 답변</span><span class="c-s">최근 게시물</span><span class="c-s">가입일</span><span class="c-act">관리</span>';
-    if (t === 'ok') head = '<span class="c-xs"><label class="check"><input type="checkbox" data-act="sel-all"></label></span><span class="c-fill">닉네임</span><span class="c-s">가입일</span><span class="c-d">최근 접속일</span><span class="c-act">관리</span>';
-    if (t === 'out') head = '<span class="c-fill">닉네임</span><span class="c-s">처리상태</span><span class="c-s">가입일</span><span class="c-s">처리일</span>';
+    if (t === 'pending') head = '<span class="c-xs"><label class="check"><input type="checkbox" data-act="sel-all"></label></span><span class="c-fill">닉네임</span><span class="c-s">등급 답변</span><span class="c-s">최근 게시물</span><span class="c-m">가입일</span><span class="c-l">관리</span>';
+    if (t === 'ok') head = '<span class="c-xs"><label class="check"><input type="checkbox" data-act="sel-all"></label></span><span class="c-fill">닉네임</span><span class="c-m">가입일</span><span class="c-l">최근 접속일</span><span class="c-l">관리</span>';
+    if (t === 'out') head = '<span class="c-fill">닉네임</span><span class="c-s">처리상태</span><span class="c-m">가입일</span><span class="c-m">처리일</span>';
     h += '<div class="list"><div class="row row-head">' + head + '</div>';
     if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (m) {
       var nick = '<span class="c-fill bold">' + esc(m.nick) + '</span>';
       var row = '';
       if (t === 'pending') {
-        row = line('<span class="c-xs"><label class="check"><input type="checkbox" data-sel="m' + m.id + '"' + (state.sel['m' + m.id] ? ' checked' : '') + '></label></span>' + nick + '<span class="c-s m-end m-only">' + esc(m.joined) + '</span>') +
+        row = line('<span class="c-xs"><label class="check"><input type="checkbox" data-sel="m' + m.id + '"' + (state.sel['m' + m.id] ? ' checked' : '') + '></label></span>' + nick + '<span class="c-m m-end m-only">' + esc(m.joined) + '</span>') +
           line(ml('등급 답변') + '<span class="c-s m-end">' + esc(m.grade) + '</span>') +
           line(ml('최근 게시물') + '<span class="c-s m-end"><button class="link" data-act="seek" data-v="링크">링크</button></span>') +
-          '<span class="c-s c-hide">' + esc(m.joined) + '</span>' +
-          '<span class="c-act">' + rbtn('승인', 'm-approve', m.id, 'btn-primary') + rbtn('거절', 'm-reject', m.id, 'btn-secondary is-danger') + '</span>';
+          '<span class="c-m c-hide">' + esc(m.joined) + '</span>' +
+          '<span class="c-l c-act">' + rbtn('승인', 'm-approve', m.id, 'btn-primary') + rbtn('거절', 'm-reject', m.id, 'btn-secondary is-danger') + '</span>';
       }
       if (t === 'ok') {
-        row = line('<span class="c-xs"><label class="check"><input type="checkbox" data-sel="m' + m.id + '"' + (state.sel['m' + m.id] ? ' checked' : '') + '></label></span>' + nick + '<span class="c-s m-end">' + esc(m.joined) + '</span>') +
-          line(ml('최근 접속일') + '<span class="c-d nowrap m-end">' + esc(m.seen) + ' <span class="mute">(' + daysAgo(m.seen) + '일 전)</span></span>') +
-          '<span class="c-act">' + rbtn('탈퇴', 'withdraw', m.id, 'btn-secondary is-danger') + '</span>';
+        row = line('<span class="c-xs"><label class="check"><input type="checkbox" data-sel="m' + m.id + '"' + (state.sel['m' + m.id] ? ' checked' : '') + '></label></span>' + nick + '<span class="c-m m-end">' + esc(m.joined) + '</span>') +
+          line(ml('최근 접속일') + '<span class="c-l nowrap m-end">' + esc(m.seen) + ' <span class="mute">(' + daysAgo(m.seen) + '일 전)</span></span>') +
+          '<span class="c-l c-act">' + rbtn('탈퇴', 'withdraw', m.id, 'btn-secondary is-danger') + '</span>';
       }
       if (t === 'out') {
-        row = line(nick + '<span class="c-s m-end m-only">' + esc(m.joined) + '</span>') +
+        row = line(nick + '<span class="c-m m-end m-only">' + esc(m.joined) + '</span>') +
           line(ml('처리상태') + '<span class="c-s m-end"><span class="chip">' + esc(m.why) + '</span></span>') +
-          '<span class="c-s c-hide">' + esc(m.joined) + '</span>' +
-          line(ml('처리일') + '<span class="c-s m-end">' + esc(m.done) + '</span>');
+          '<span class="c-m c-hide">' + esc(m.joined) + '</span>' +
+          line(ml('처리일') + '<span class="c-m m-end">' + esc(m.done) + '</span>');
       }
       h += '<div class="row">' + row + '</div>';
     });
@@ -458,7 +458,7 @@
     var picks = state.ops.filter(function (o) { return state.sel['o' + o.id]; });
     var offDel = picks.length ? '' : 'disabled';
     h += toolbar(pg.total, picks.length, btn('선택삭제', 'ops-del-bulk', offDel, 'btn-secondary is-danger'));
-    h += '<div class="list"><div class="row row-head ops-w"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-title">제목</span><span class="c-s">게시상태</span><span class="c-s">처리상태</span><span class="vods-h"><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-dt">처리시작일시</span><span class="c-dt">처리완료일시</span><span class="v-r">관리</span></span><span class="c-act c-act-w">관리</span></div>';
+    h += '<div class="list"><div class="row row-head"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-fill">제목</span><span class="c-s">게시상태</span><span class="c-s">처리상태</span><span class="vods-h"><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-m">처리시작일시</span><span class="c-m">처리완료일시</span><span class="c-s">관리</span></span><span class="c-l">관리</span></div>';
     if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (o) {
       var act = '';
@@ -474,13 +474,13 @@
       o.vods.forEach(function (v) {
         var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary btn-chip" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
         var chipSt = '<span class="chip ' + v.cls + '">' + v.st + '</span>';
-        pcv += '<div class="vod-line"><span class="c-s">' + v.no + '</span><span class="c-s inline">' + chipSt + '</span><span class="c-dt">' + dt(v.start) + '</span><span class="c-dt">' + dt(v.end) + '</span><span class="v-r">' + redo + '</span></div>';
+        pcv += '<div class="vod-line"><span class="c-s">' + v.no + '</span><span class="c-s inline">' + chipSt + '</span><span class="c-m">' + dt(v.start) + '</span><span class="c-m">' + dt(v.end) + '</span><span class="c-s">' + redo + '</span></div>';
         mo += '<div class="mo-vod">' +
           '<div class="mo-line"><span>' + v.no + '</span><span class="inline">' + chipSt + redo + '</span></div>' +
           '<div class="mo-line"><span class="mute">처리시작일시</span><span>' + dt(v.start) + '</span></div>' +
           '<div class="mo-line"><span class="mute">처리완료일시</span><span>' + dt(v.end) + '</span></div></div>';
       });
-      h += '<div class="row pc-row grp ops-w"><span class="c-xs">' + box + '</span><span class="c-title fw-b">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-act c-act-w">' + act + '</span></div>';
+      h += '<div class="row pc-row grp"><span class="c-xs">' + box + '</span><span class="c-fill fw-b">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-l c-act">' + act + '</span></div>';
       h += '<div class="row mo-row">' +
         '<div class="mo-line"><span class="inline">' + box + '<b>' + esc(o.title) + '</b></span><span class="inline">' + chipPost + chipPub + '</span></div>' +
         mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';

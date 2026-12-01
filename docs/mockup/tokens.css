@@ -52,16 +52,12 @@
   --h-row: 64px;
   --icon: 20px;
 
-  /* 목록 열 너비 프리셋: xs·s·m 고정, fill 자율 */
+  /* 목록 열 너비 규칙: xs·s·m·l 고정, fill은 남는 폭 (최소 폭 아래로는 가로 스크롤) */
   --col-xs: 40px;
-  --col-s: 112px;
-  --col-m: 160px;
-  --col-dt: 128px;
-  --col-l: 240px;
-  --col-t: 88px;
-  --col-n: 72px;
-  --col-dmin: 84px;
-  --col-title: 120px;
+  --col-s: 96px;
+  --col-m: 128px;
+  --col-l: 176px;
+  --col-fill-min: 120px;
 
   /* 레이아웃 */
   --w-lnb: 220px;
