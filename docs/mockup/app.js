@@ -72,22 +72,25 @@
       { id: 11, nick: '신청자00', st: 'out', joined: '2026-11-01', seen: '', done: '2026-11-02', why: '거절' }
     ],
     ops: [
-      { id: 16372104, title: '처리중인 방송 예시', hidden: true, vods: [
+      { id: 16372104, title: '처리중인 방송 예시', hidden: true, st: '대기', cls: '', vods: [
         { no: 16372104, title: '처리중인 방송 예시', st: '처리중', cls: 'is-info', start: '2026-11-26 19:00:12', end: '' },
         { no: 16372880, title: '대기 중인 방송 예시', st: '대기', cls: '', start: '', end: '' }
       ] },
-      { id: 16358201, title: '실패한 방송 예시', hidden: true, vods: [
+      { id: 16358201, title: '실패한 방송 예시', hidden: true, st: '대기', cls: '', vods: [
         { no: 16358201, title: '실패한 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-23 20:10:40', end: '', reason: '전사 실패' },
         { no: 16358944, title: '이어서 진행한 방송 예시', st: '완료', cls: '', start: '2026-11-23 20:10:40', end: '2026-11-23 20:48:02' }
       ] },
-      { id: 16335020, title: '성인 방송 예시', hidden: true, vods: [
+      { id: 16335020, title: '성인 방송 예시', hidden: true, st: '대기', cls: '', vods: [
         { no: 16335020, title: '성인 방송 예시', st: '실패', cls: 'is-danger', start: '2026-11-24 06:00:05', end: '', reason: '성인 인증 필요' }
       ] },
-      { id: 16365315, title: M.post.title, hidden: false, vods: [
+      { id: 16365315, title: M.post.title, hidden: false, st: '완료', cls: '', vods: [
         { no: 16365315, title: M.post.title, st: '완료', cls: '', start: '2026-11-26 03:40:10', end: '2026-11-26 04:12:51' },
         { no: 16365990, title: '이어서 진행한 방송 예시', st: '완료', cls: '', start: '2026-11-26 04:20:00', end: '2026-11-26 04:51:30' }
       ] },
-      { id: 16301177, title: '숨김 처리한 방송 예시', hidden: true, vods: [
+      { id: 16340002, title: '요약 실패한 방송 예시', hidden: true, st: '실패', cls: 'is-danger', reason: '요약 실패', vods: [
+        { no: 16340002, title: '요약 실패한 방송 예시', st: '완료', cls: '', start: '2026-11-25 20:00:00', end: '2026-11-25 20:39:10' }
+      ] },
+      { id: 16301177, title: '숨김 처리한 방송 예시', hidden: true, st: '완료', cls: '', vods: [
         { no: 16301177, title: '숨김 처리한 방송 예시', st: '완료', cls: '', start: '2026-11-10 20:05:00', end: '2026-11-10 20:41:30' }
       ] }
     ]
@@ -418,8 +421,8 @@
     state.ops.forEach(function (o) { if (o.id === id) o.hidden = hidden; });
     render();
   }
-  function opsDone(o) { return o.vods.every(function (v) { return v.st === '완료'; }); }
-  function opsBusy(o) { return o.vods.some(function (v) { return v.st === '처리중'; }); }
+  function opsDone(o) { return o.st === '완료'; }
+  function opsBusy(o) { return o.st === '처리중' || o.vods.some(function (v) { return v.st === '처리중'; }); }
   function opsRows(t) {
     var rows = state.ops.filter(function (o) { return t === 'all' || (t === 'done') === opsDone(o); });
     if (t !== 'todo' && state.pub) rows = rows.filter(function (o) { return (state.pub === 'hide') === o.hidden; });
@@ -427,12 +430,15 @@
   }
   function failBanner() {
     var fails = [];
-    state.ops.forEach(function (o) { o.vods.forEach(function (v) { if (v.st === '실패') fails.push({ post: o.title, v: v }); }); });
+    state.ops.forEach(function (o) {
+      o.vods.forEach(function (v) { if (v.st === '실패') fails.push({ post: o.title, no: v.no, reason: v.reason }); });
+      if (o.st === '실패') fails.push({ post: o.title, no: '전체 요약', reason: o.reason });
+    });
     if (!fails.length) return '';
-    var h = '<div class="notice is-danger"><button class="fail-head" data-act="fail-toggle" aria-expanded="' + state.failOpen + '"><span>처리에 실패한 다시보기가 ' + fails.length + '건 있습니다.</span><span>' + (state.failOpen ? '접기' : '펼치기') + '</span></button>';
+    var h = '<div class="notice is-danger"><button class="fail-head" data-act="fail-toggle" aria-expanded="' + state.failOpen + '"><span>처리에 실패한 항목이 ' + fails.length + '건 있습니다.</span><span>' + (state.failOpen ? '접기' : '펼치기') + '</span></button>';
     if (state.failOpen) {
       h += '<div class="fail-list">' + fails.slice(0, 10).map(function (o) {
-        return '<div class="fail-item"><span class="fail-title">' + esc(o.post) + '</span><span>' + o.v.no + '</span><span>' + esc(o.v.reason || '기타') + '</span></div>';
+        return '<div class="fail-item"><span class="fail-title">' + esc(o.post) + '</span><span>' + o.no + '</span><span>' + esc(o.reason || '기타') + '</span></div>';
       }).join('') + '</div>';
       if (fails.length > 10) h += '<div class="fail-more">나머지 ' + (fails.length - 10) + '건은 대기·처리중·실패 탭에서 확인합니다.</div>';
     }
@@ -452,14 +458,16 @@
     var picks = state.ops.filter(function (o) { return state.sel['o' + o.id]; });
     var offDel = picks.length ? '' : 'disabled';
     h += toolbar(pg.total, picks.length, btn('선택삭제', 'ops-del-bulk', offDel, 'btn-secondary is-danger'));
-    h += '<div class="list"><div class="row row-head ops-w"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-title">제목</span><span class="c-s">게시상태</span><span class="vods-h"><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-dt">처리시작일시</span><span class="c-dt">처리완료일시</span><span class="v-r">관리</span></span><span class="c-act c-act-w"></span></div>';
+    h += '<div class="list"><div class="row row-head ops-w"><span class="c-xs"><label class="check"><input type="checkbox" data-act="osel-all"></label></span><span class="c-title">제목</span><span class="c-s">게시상태</span><span class="c-s">처리상태</span><span class="vods-h"><span class="c-s">다시보기번호</span><span class="c-s">처리상태</span><span class="c-dt">처리시작일시</span><span class="c-dt">처리완료일시</span><span class="v-r">관리</span></span><span class="c-act c-act-w">관리</span></div>';
     if (!list.length) h += '<div class="row mute">콘텐츠가 없습니다.</div>';
     pg.items.forEach(function (o) {
       var act = '';
       if (opsDone(o)) act += o.hidden ? rbtn('공개', 'ops-show', o.id) : rbtn('숨김', 'ops-hide', o.id);
+      if (o.st === '완료' || o.st === '실패') act += rbtn('재처리', 'ops-redo', o.id);
       if (!opsBusy(o)) act += rbtn('삭제', 'ops-del', o.id, 'btn-secondary is-danger');
       var box = !opsBusy(o) ? '<label class="check"><input type="checkbox" data-sel="o' + o.id + '"' + (state.sel['o' + o.id] ? ' checked' : '') + '></label>' : '';
       var chipPub = '<span class="chip">' + (o.hidden ? '숨김' : '공개') + '</span>';
+      var chipPost = '<span class="chip ' + o.cls + '">' + o.st + '</span>';
       var dt = function (x) { return x ? esc(x.slice(0, 16)) : '-'; };
       var pcv = '';
       var mo = '';
@@ -472,9 +480,10 @@
           '<div class="mo-line"><span class="mute">처리시작일시</span><span>' + dt(v.start) + '</span></div>' +
           '<div class="mo-line"><span class="mute">처리완료일시</span><span>' + dt(v.end) + '</span></div></div>';
       });
-      h += '<div class="row pc-row grp ops-w"><span class="c-xs">' + box + '</span><span class="c-title fw-b">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="vods">' + pcv + '</span><span class="c-act c-act-w">' + act + '</span></div>';
+      h += '<div class="row pc-row grp ops-w"><span class="c-xs">' + box + '</span><span class="c-title fw-b">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-act c-act-w">' + act + '</span></div>';
       h += '<div class="row mo-row">' +
         '<div class="mo-line"><span class="inline">' + box + '<b>' + esc(o.title) + '</b></span>' + chipPub + '</div>' +
+        '<div class="mo-line"><span class="mute">처리상태</span>' + chipPost + '</div>' +
         mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));
@@ -552,7 +561,12 @@
     'post-hide': function () { toast('숨김 처리했습니다'); },
     'post-redo': function (el) {
       var no = +el.getAttribute('data-id');
-      if (no) state.ops.forEach(function (o) { if (o.vods.some(function (v) { return v.no === no; })) o.hidden = true; });
+      if (no) state.ops.forEach(function (o) { if (o.vods.some(function (v) { return v.no === no; })) { o.hidden = true; o.st = '대기'; o.cls = ''; } });
+      render(); toast('재처리 요청했습니다');
+    },
+    'ops-redo': function (el) {
+      var id = +el.getAttribute('data-id');
+      state.ops.forEach(function (o) { if (o.id === id) { o.hidden = true; o.st = '처리중'; o.cls = 'is-info'; o.reason = ''; } });
       render(); toast('재처리 요청했습니다');
     },
     'ops-hide': function (el) { setOps(el, true); toast('숨김 처리했습니다'); },

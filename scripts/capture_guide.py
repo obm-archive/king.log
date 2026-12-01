@@ -19,7 +19,7 @@ EXTRA_FAILS = {'ops-fail-many': 10}
 
 def with_fails(n):
     reasons = ['수집 실패', '전사 실패', '요약 실패', '성인 인증 필요', '기타']
-    rows = ''.join("{ id: %d, title: '실패한 방송 예시 %d', hidden: true, vods: [{ no: %d, title: '실패한 방송 예시 %d', st: '실패', cls: 'is-danger', start: '2026-11-2%d 20:10:40', end: '', reason: '%s' }] },\n" % (16400000 + i, i, 16400000 + i, i, i % 9, reasons[i % 5]) for i in range(1, n + 1))
+    rows = ''.join("{ id: %d, title: '실패한 방송 예시 %d', hidden: true, st: '대기', cls: '', vods: [{ no: %d, title: '실패한 방송 예시 %d', st: '실패', cls: 'is-danger', start: '2026-11-2%d 20:10:40', end: '', reason: '%s' }] },\n" % (16400000 + i, i, 16400000 + i, i, i % 9, reasons[i % 5]) for i in range(1, n + 1))
 
     def patch(route):
         r = route.fetch()
@@ -69,6 +69,7 @@ JOBS = [
     ('ops-toast-hide',   'ops?r=admin&t=all', ['[data-act="ops-hide"]']),
     ('ops-toast-show',   'ops?r=admin&t=all', ['[data-act="ops-show"]']),
     ('ops-toast-redo',   'ops?r=admin&t=all', ['[data-act="post-redo"]']),
+    ('ops-toast-postredo', 'ops?r=admin&t=all', ['[data-act="ops-redo"]']),
     ('ops-delete-modal', 'ops?r=admin&t=all', ['[data-act="ops-del"]']),
     ('ops-toast-delete', 'ops?r=admin&t=all', ['[data-act="ops-del"]', '[data-act="confirm-yes"]']),
     ('ops-empty',        'ops?r=admin&t=done', ['[data-act="pub"][data-v="hide"]', '[data-act="ops-show"]']),
