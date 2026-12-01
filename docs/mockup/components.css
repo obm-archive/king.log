@@ -242,7 +242,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .fix { flex: none; }
   .c-fill { min-width: 0; }
   .c-act { width: 100%; }
-  .vods { gap: var(--sp-3); }
   .vod-line { flex-direction: column; align-items: stretch; gap: var(--sp-2); padding: 0; border-bottom: 0; }
   .search { display: none; }
   .search-open { display: flex; flex: 1; width: auto; }

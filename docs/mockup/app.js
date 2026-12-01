@@ -477,7 +477,7 @@
       o.vods.forEach(function (v) {
         var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary btn-chip" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
         vl += '<div class="vod-line">' +
-          line('<span class="c-s">' + v.no + '</span><span class="c-s"><span class="chip ' + v.cls + '">' + v.st + '</span></span><span class="m-end m-only">' + redo + '</span>') +
+          line('<span class="c-s">' + v.no + '</span><span class="c-s m-end"><span class="chip ' + v.cls + '">' + v.st + '</span></span>' + (redo ? '<span class="m-only">' + redo + '</span>' : '')) +
           line(ml('처리시작일시') + '<span class="c-m m-end">' + dt(v.start) + '</span>') +
           line(ml('처리완료일시') + '<span class="c-m m-end">' + dt(v.end) + '</span>') +
           '<span class="c-s c-hide">' + redo + '</span></div>';
