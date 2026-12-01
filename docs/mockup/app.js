@@ -477,13 +477,13 @@
       o.vods.forEach(function (v) {
         var redo = v.st === '완료' || v.st === '실패' ? '<button class="btn btn-secondary btn-chip" data-act="post-redo" data-id="' + v.no + '">재처리</button>' : '';
         vl += '<div class="vod-line">' +
-          line('<span class="c-s">' + v.no + '</span><span class="c-s m-end"><span class="chip ' + v.cls + '">' + v.st + '</span></span>' + (redo ? '<span class="m-only">' + redo + '</span>' : '')) +
+          line('<span class="c-s">' + v.no + '</span><span class="c-s c-hide"><span class="chip ' + v.cls + '">' + v.st + '</span></span><span class="m-end m-only"><span class="inline"><span class="chip ' + v.cls + '">' + v.st + '</span>' + redo + '</span></span>') +
           line(ml('처리시작일시') + '<span class="c-m m-end">' + dt(v.start) + '</span>') +
           line(ml('처리완료일시') + '<span class="c-m m-end">' + dt(v.end) + '</span>') +
           '<span class="c-s c-hide">' + redo + '</span></div>';
       });
       h += '<div class="row">' +
-        line('<span class="c-xs">' + box + '</span><span class="c-fill bold">' + esc(o.title) + '</span><span class="m-end m-only">' + chipPost + '</span><span class="m-only">' + chipPub + '</span>') +
+        line('<span class="c-xs">' + box + '</span><span class="c-fill bold">' + esc(o.title) + '</span><span class="m-end m-only"><span class="inline">' + chipPost + chipPub + '</span></span>') +
         '<span class="c-s c-hide">' + chipPub + '</span><span class="c-s c-hide">' + chipPost + '</span><span class="vods">' + vl + '</span><span class="c-l c-act">' + act + '</span></div>';
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));
