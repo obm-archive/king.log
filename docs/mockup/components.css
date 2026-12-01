@@ -132,11 +132,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .row:last-child { border-bottom: 0; }
 .row-head { background: var(--c-fill); color: var(--c-text-sub); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .mo-row { display: none; }
-.vods { display: flex; flex-direction: column; flex: none; }
+.vods { display: flex; flex-direction: column; flex: none; align-self: stretch; }
 .vods-h { display: flex; flex: none; gap: var(--sp-3); }
-.vod-line { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--h-row); border-bottom: var(--bw) solid var(--c-line); }
+.vod-line { display: flex; flex: 1; align-items: center; gap: var(--sp-3); min-height: var(--h-control); border-bottom: var(--bw) solid var(--c-line); }
 .vod-line:last-child { border-bottom: 0; }
-.row-grp { align-items: center; padding-top: 0; padding-bottom: 0; }
 .mo-line { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .c-xs { flex: none; width: var(--col-xs); }
 .c-s { flex: none; width: var(--col-s); overflow-wrap: anywhere; }
