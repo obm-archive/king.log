@@ -482,8 +482,7 @@
       });
       h += '<div class="row pc-row grp ops-w"><span class="c-xs">' + box + '</span><span class="c-title fw-b">' + esc(o.title) + '</span><span class="c-s">' + chipPub + '</span><span class="c-s">' + chipPost + '</span><span class="vods">' + pcv + '</span><span class="c-act c-act-w">' + act + '</span></div>';
       h += '<div class="row mo-row">' +
-        '<div class="mo-line"><span class="inline">' + box + '<b>' + esc(o.title) + '</b></span>' + chipPub + '</div>' +
-        '<div class="mo-line"><span class="mute">처리상태</span>' + chipPost + '</div>' +
+        '<div class="mo-line"><span class="inline">' + box + '<b>' + esc(o.title) + '</b></span><span class="inline">' + chipPost + chipPub + '</span></div>' +
         mo + (act ? '<span class="c-act">' + act + '</span>' : '') + '</div>';
     });
     return shell('ops', 'admin', h + '</div>' + pager(pg, 'ops?r=admin&t=' + t));
